@@ -1340,6 +1340,13 @@ let txt='';if(b==null)txt='<p class="note">Place a subject pin on the Map tab to
 $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,fm,'#e08a1e')+chart('Sunset direction',set,[],'#c0504d')+'<p class="note">Dotted line is the planner date. Directions are compass bearings from true north.</p>';$('#yrmsg').textContent=''}
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
+/* Update notice */
+const BUILD='2026-12-20-c';
+(function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
+function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
+$('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
+async function chk(){if(shown||Date.now()-last<15e3)return;last=Date.now();try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());if(m&&m[1]!==BUILD)show()}catch(e){}}
+setTimeout(chk,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});window.addEventListener('online',chk)})();
 document.addEventListener('input',render);render();
 if(!/[?&]lat=/.test(location.search))document.querySelector('#tabs [data-t=today]').click();else grpSync('map');
 </script>
