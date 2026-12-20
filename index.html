@@ -113,9 +113,9 @@ a{color:var(--ac)}
 <p class="note">Orange lines are sunrise and sunset bearings; dashed blue-grey lines are moonrise and moonset, each labelled with its time.</p>
 <div class="grid"><label>Map view<select id="mz"></select></label><label>Map style<select id="bm"><option value="str">Street</option><option value="sat">Satellite</option><option value="top">Terrain</option><option value="nl">Night lights (dark sky)</option><option value="out">Outline only</option></select></label></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="sec" id="zin" type="button">Zoom in</button><button class="sec" id="zout" type="button">Zoom out</button><button class="sec" id="zc" type="button">Center on pin</button><button class="sec" id="pinc" type="button">Pin to center</button><button class="sec" id="pw" type="button">Pan left</button><button class="sec" id="pn" type="button">Pan up</button><button class="sec" id="ps" type="button">Pan down</button><button class="sec" id="pe" type="button">Pan right</button></div>
-<svg id="map" class="pol map" viewBox="0 0 340 450" style="max-width:460px;margin-top:10px"><g id="tg"></g><g id="rg2" opacity=".7"></g><g id="geog"><g id="geoS"></g><path id="cty" class="cty"/></g><g id="ov"></g></svg>
+<svg id="map" class="pol map" viewBox="0 0 340 450" style="max-width:460px;margin-top:10px"><g id="tg"></g><g id="lpg" opacity=".65"></g><g id="rg2" opacity=".7"></g><g id="geog"><g id="geoS"></g><path id="cty" class="cty"/></g><g id="ov"></g></svg>
 <div class="grid" style="margin-top:10px"><label>Time of day: <b id="ot"></b><input id="tsl" type="range" min="0" max="1439" step="5"></label><div style="display:flex;gap:6px;align-items:flex-end"><button class="sec" id="dprev" type="button">Previous day</button><button class="sec" id="dnext" type="button">Next day</button></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0"><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="rdon" type="checkbox" style="padding:0">Storm radar (US only, NEXRAD via Iowa Environmental Mesonet)</label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="fovon" type="checkbox" style="padding:0">Lens view</label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="mwon" type="checkbox" style="padding:0">Milky Way core</label></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0"><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="rdon" type="checkbox" style="padding:0">Storm radar (US only, NEXRAD via Iowa Environmental Mesonet)</label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="fovon" type="checkbox" style="padding:0">Lens view</label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="mwon" type="checkbox" style="padding:0">Milky Way core</label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="lpon" type="checkbox" style="padding:0">Light pollution (NASA night lights)</label></div>
 <div id="fovctl" class="grid" style="display:none"><label>Aim at<select id="fova"><option value="sun">Sun at chosen time</option><option value="moon">Moon at chosen time</option><option value="sub">Subject pin</option><option value="cus">A bearing</option></select></label><label>Bearing (degrees)<input id="fovb" type="number" value="90" min="0" max="360"></label><label>Orientation<select id="fovo"><option value="l">Landscape</option><option value="p">Portrait</option></select></label></div>
 <div id="alerts"></div>
 <p class="note" id="mapnote"></p>
@@ -128,6 +128,12 @@ a{color:var(--ac)}
 <p style="display:flex;flex-wrap:wrap;gap:6px"><button class="sec" id="mwsub" type="button">Find Milky Way core behind subject</button><button class="sec" id="hzbtn" type="button">Check terrain horizon for today</button></p>
 <div id="hzres" class="scroll"></div>
 <p class="note" id="subinfo"></p><div id="subres" class="scroll"></div>
+<h2 style="margin-top:16px">Light pollution at your pin</h2>
+<p class="note">Turn on “Light pollution” above to colour the map by how much artificial light NASA’s satellite sees at night. The button below reads those lights around your red pin and tells you which direction the glow comes from.</p>
+<div style="height:10px;border-radius:5px;background:linear-gradient(90deg,#1a2a6c,#1b7f4d,#d9c02b,#e8821e,#d93a2b,#ffffff);max-width:460px"></div>
+<div class="note" style="display:flex;justify-content:space-between;max-width:460px"><span>Darker sky</span><span>Brighter sky</span></div>
+<p><button class="sec" id="lpgo" type="button">Check darkness at the pin</button></p><div id="lpres" class="note"></div>
+<p class="note">Satellite lights show where the lights are. Their glow reaches 20 to 60 miles further, so treat this as a guide. For measured sky brightness, open <a href="https://www.lightpollutionmap.info" target="_blank" rel="noopener">lightpollutionmap.info</a> or the <a href="https://djlorenz.github.io/astronomy/lp/overlay/dark.html" target="_blank" rel="noopener">Light Pollution Atlas</a>.</p>
 <h2 style="margin-top:16px">Nearby spots</h2>
 <p class="note">Finds viewpoints, lighthouses, piers, beaches, nature areas and peaks around your red pin. It searches three free public sources at once: OpenStreetMap, Wikipedia and Photon. Check access and parking before you go.</p>
 <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0"><label class="ck"><input type="checkbox" class="spc" value="viewpoint" checked>Viewpoints</label><label class="ck"><input type="checkbox" class="spc" value="lighthouse" checked>Lighthouses</label><label class="ck"><input type="checkbox" class="spc" value="pier" checked>Piers</label><label class="ck"><input type="checkbox" class="spc" value="beach" checked>Beaches</label><label class="ck"><input type="checkbox" class="spc" value="nature">Nature areas</label><label class="ck"><input type="checkbox" class="spc" value="peak">Peaks</label></div>
@@ -162,7 +168,7 @@ a{color:var(--ac)}
 
 <section id="t-log" class="card" hidden>
 <h2>Plans and shot log</h2>
-<p class="note">Everything here is saved in this browser. Use Backup in the Shot log section to move it to another device.</p>
+<p class="note">Everything here is saved in this browser. Use Back up everything in the Shot log section to save a copy or move to another device.</p>
 <div id="lgtabs" class="subtabs"><button type="button" data-l="plans" aria-pressed="true">Shot plans</button><button type="button" data-l="log" aria-pressed="false">Shot log</button><button type="button" data-l="evt" aria-pressed="false">Moon and sky events</button><button type="button" data-l="cap" aria-pressed="false">Caption helper</button></div>
 <div class="lp on" data-l="plans">
 <h3>Save a plan</h3><p class="note">A plan saves the spot, date and time currently set in the planner. Set them on the Map tab first.</p>
@@ -177,7 +183,7 @@ a{color:var(--ac)}
 <label style="margin-top:8px">Notes<textarea id="ln" rows="2"></textarea></label>
 <p><button id="lbtn" type="button">Add to log</button> <span id="lmsg" class="note"></span></p>
 <div class="scroll"><table id="llist"></table></div>
-<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="lcsv" type="button">Export CSV</button><button class="sec" id="lbk" type="button">Backup everything</button><button class="sec" id="lrs" type="button">Restore backup</button><input id="lfile" type="file" accept="application/json,.json" hidden></p>
+<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="lcsv" type="button">Export CSV</button><button class="sec" id="lbk" type="button">Back up everything</button><button class="sec" id="lrs" type="button">Restore from backup</button><input id="lfile" type="file" accept="application/json,.json" hidden></p>
 </div>
 <div class="lp" data-l="evt">
 <h3>Moon and sky events</h3><p class="note">Upcoming supermoons, full moons, eclipses and meteor showers. Make a plan for the spot set in the planner, or draft a caption to tease the event.</p>
@@ -218,7 +224,10 @@ a{color:var(--ac)}
 </section>
 
 <section id="t-stars" class="card" hidden>
-<h2>Sky at your chosen time<span class="dt" data-d="dt"></span></h2>
+<h2>What’s up tonight<span class="dt" data-d="daym"></span></h2>
+<div id="tonight" class="note"></div>
+<p class="note">Times are for the evening of the date you chose, at your pin. Tap Find to open the AR view with an arrow to that object.</p>
+<h2 style="margin-top:16px">Sky at your chosen time<span class="dt" data-d="dt"></span></h2>
 <div class="grid">
 <label>Session length (min)<input id="trail" type="number" value="90" min="0" max="600"></label>
 <label>Single frame (s)<input id="frame" type="number" value="25" min="1"></label>
@@ -420,7 +429,7 @@ const frames=Math.floor(mins*60/(fr+2));
 $('#startools').innerHTML=cell(fx(npf,1)+' s','Longest sharp-star exposure (NPF rule)')+cell(fx(r500,1)+' s','500 rule (more forgiving)')+cell(fx(fovH,0)+'° × '+fx(fovV,0)+'°','Field of view')+cell(fx(arc,1)+'°','Sky rotation in session')+cell(fx(arc/fovH*100)+'%','Trail length vs frame width (toward the equator)')+cell(frames+' frames','Stack count at '+fr+' s plus 2 s gaps')+cell(fx(s.lat,0)+'° up','Polaris height; circular trails centre on it');
 $('#dark').innerHTML='Moonless astronomical night: <b>'+rg(ranges(t=>sp(t,s).alt<-18&&mp(t,s).alt<.133,s),s)+'</b><br>Astronomical night, any moon: '+rg(ranges(t=>sp(t,s).alt<-18,s),s);
 const rows=ST.map(st=>({n:st.n,...horiz(s.t,s.lat,s.lng,st)})).filter(x=>x.alt>0).sort((a,b)=>b.alt-a.alt);
-$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
+try{tonightUI(s)}catch(e){}$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
 
 const ev0=+$('#ev').value+(+$('#ec').value||0),nd=+$('#nd').value,iso=+$('#iso').value,t=N*N*Math.pow(2,nd)/(Math.pow(2,ev0)*iso/100);
 const sh=t=>t>=1?(t>=10?Math.round(t):t.toFixed(1))+' s':'1/'+Math.round(1/t)+' s';
@@ -512,7 +521,7 @@ else if(v==='state'){const x=STS[$('#st').value];c=[x[3],x[2]];k=335/x[4]}
 else{c=CEN.slice();k=150*69.05/(M0||5)}
 k*=ZM;const S0=k*Math.cos(c[1]*R),bm0=MY(c[1]),cm=bm0+PAN[1],c0=c[0];c=[c0+PAN[0],INV(cm)];const cs=Math.cos(c[1]*R);k=S0/cs;MV={c,k,cs,s:S0,b:[c0,bm0]};
 const pj=(lo,la)=>[170+(lo-c[0])*S0,225-(MY(la)-cm)*S0],pts=a=>a.map(p=>pj(p[0],p[1]).map(n=>n.toFixed(1)).join(',')).join(' ');
-const tr=`translate(${(170-c[0]*S0).toFixed(2)} ${(225+cm*S0).toFixed(2)}) scale(${(S0/100).toFixed(6)} ${(-S0/100).toFixed(6)})`;const bm=$('#bm').value,TI=bm!=='out'&&TERR===0;$('#map').classList.toggle('ti',TI);drawTiles(bm,c,cm,S0);drawRadar(c,cm,S0);$('#attr').textContent=TI?ATTR[bm]:(bm!=='out'?'Map imagery couldn’t load, so outlines are shown.':'');$('#geog').setAttribute('transform',tr);$('#cty').style.display=k>=90?'':'none';
+const tr=`translate(${(170-c[0]*S0).toFixed(2)} ${(225+cm*S0).toFixed(2)}) scale(${(S0/100).toFixed(6)} ${(-S0/100).toFixed(6)})`;const bm=$('#bm').value,TI=bm!=='out'&&TERR===0;$('#map').classList.toggle('ti',TI);drawTiles(bm,c,cm,S0);drawLP(c,cm,S0);drawRadar(c,cm,S0);$('#attr').textContent=TI?ATTR[bm]:(bm!=='out'?'Map imagery couldn’t load, so outlines are shown.':'');$('#geog').setAttribute('transform',tr);$('#cty').style.display=k>=90?'':'none';
 let o=`<text x="6" y="14" class="lb ht" style="font-size:12px;font-weight:600">${dateS(s.t,s.tz)}</text>`;const lk=pj(-80.85,26.95);if(!TI)o+=`<ellipse cx="${lk[0].toFixed(1)}" cy="${lk[1].toFixed(1)}" rx="${Math.abs(pj(-80.62,26.95)[0]-lk[0]).toFixed(1)}" ry="${Math.abs(pj(-80.85,27.1)[1]-lk[1]).toFixed(1)}" fill="var(--sf)" stroke="var(--mu)"/>`;
 const dg=[.01,.02,.05,.1,.25,.5,1,2,5].find(d=>d*k>=60)||5,dec=dg<1?2:0,g='style="stroke:var(--mu);opacity:.3"';
 for(let lo=Math.ceil((c[0]-170/(cs*k))/dg)*dg;lo<=c[0]+170/(cs*k);lo+=dg){const x=pj(lo,0)[0];o+=`<path d="M${x.toFixed(1)} 0V450" class="rg" ${g}/><text x="${(x+2).toFixed(1)}" y="446" class="lb">${fx(Math.abs(lo),dec)}°${lo<0?'W':'E'}</text>`}
@@ -741,10 +750,16 @@ $('#lbtn').onclick=()=>{const s=S(),mi=moonIll(s.t);LOG.unshift({id:uid(),subjec
 function logUI(){const t=$('#llist');t.innerHTML=LOG.length?'<tr><th>Shot</th><th>Settings</th><th></th></tr>'+LOG.map(e=>`<tr><td><b>${esc(e.subject)}</b><br><span class="note">${dateS(e.t,e.tz)}, ${timeS(e.t,e.tz)}<br>${esc(e.place)}<br>${'★'.repeat(Math.max(0,Math.min(5,e.rating||0)))} ${esc(e.moon)} ${e.lit}%</span></td><td>${e.fl} mm<br>f/${e.ap}<br>${esc(e.sh)}<br>ISO ${e.iso}</td><td><button class="sec" data-lc="${e.id}">Caption</button><br><button class="sec" data-ld="${e.id}" style="margin-top:6px">Delete</button></td></tr>`).join(''):'<tr><td>No shots logged yet.</td></tr>';capOpts()}
 $('#llist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){LOG=LOG.filter(x=>x.id!==b.dataset.ld);LS.set('fl-log',LOG);logUI()}else if(b.dataset.lc){$('#cs').value=b.dataset.lc;capOut();document.querySelector('#lgtabs button[data-l=cap]').click()}};
 $('#lcsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl([['date','time','place','subject','iso','aperture','shutter','focal_mm','rating','moon','lit_percent','light','lat','lng','notes'].join(',')].concat(LOG.map(e=>[dateS(e.t,e.tz),timeS(e.t,e.tz),e.place,e.subject,e.iso,e.ap,e.sh,e.fl,e.rating,e.moon,e.lit,e.light,e.lat,e.lng,e.notes].map(q).join(','))).join('\r\n'),'text/csv','fieldlight-shot-log.csv')};
-$('#lbk').onclick=()=>dl(JSON.stringify({app:'fieldlight',v:1,fav:FAV,plans:PLANS,log:LOG},null,1),'application/json','fieldlight-backup.json');
+const gp=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function applyPrefs(p){let k=0;try{if(p.unit==='imp'||p.unit==='met'){UNIT=p.unit;$('#unt').value=UNIT;localStorage.setItem('fl-unit',UNIT);k++}
+if(typeof p.theme==='string'&&[...$('#thm').options].some(o=>o.value===p.theme)){$('#thm').value=p.theme;if(p.theme)document.documentElement.dataset.theme=p.theme;else delete document.documentElement.dataset.theme;localStorage.setItem('fl-theme',p.theme);k++}
+if(p.aro!=null&&isFinite(+p.aro)&&+p.aro){AR.off=+p.aro;$('#aro').value=+p.aro;$('#aroo').textContent=(+p.aro)+'°';localStorage.setItem('fl-aro',String(+p.aro));k++}
+if(p.arz&&[...$('#arz').options].some(o=>o.value===p.arz)){$('#arz').value=p.arz;localStorage.setItem('fl-arz',p.arz);k++}
+if(p.arf!=null&&p.arf!==''&&isFinite(+p.arf)){$('#arf').value=+p.arf;localStorage.setItem('fl-arf',String(+p.arf));k++}}catch(e){}render();return k}
+$('#lbk').onclick=()=>{const d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');dl(JSON.stringify({app:'fieldlight',v:2,saved:d.toISOString(),fav:FAV,plans:PLANS,log:LOG,prefs:{unit:gp('fl-unit'),theme:gp('fl-theme'),aro:gp('fl-aro'),arz:gp('fl-arz'),arf:gp('fl-arf')}},null,1),'application/json','lightsky-backup-'+ds+'.json');$('#lmsg').textContent='Backup saved. It holds your favorites, shot plans, shot log, units, theme and AR calibration.'};
 $('#lrs').onclick=()=>$('#lfile').click();
 $('#lfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='fieldlight')throw 0;let n=0;(j.plans||[]).forEach(p=>{if(p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)&&!PLANS.some(x=>x.id===p.id)){PLANS.push(p);n++}});(j.log||[]).forEach(p=>{if(p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)&&!LOG.some(x=>x.id===p.id)){LOG.push(p);n++}});(j.fav||[]).forEach(p=>{if(Array.isArray(p)&&isFinite(p[1])&&isFinite(p[2])&&!FAV.some(q=>q[0]===p[0]&&Math.abs(q[1]-p[1])<1e-4)){FAV.push([String(p[0]).slice(0,60),+p[1],+p[2],'My favorites',p[4]||'beach',p[5]||'']);n++}});
-PLANS.sort((a,b)=>planT(b)-planT(a));LOG.sort((a,b)=>b.t-a.t);LS.set('fl-plans',PLANS);LS.set('fl-log',LOG);saveFav();presets(null);plansUI();logUI();$('#lmsg').textContent='Restored '+n+' items.'}catch(x){$('#lmsg').textContent='That is not a backup file from this app.'}e.target.value=''};
+PLANS.sort((a,b)=>planT(b)-planT(a));LOG.sort((a,b)=>b.t-a.t);LS.set('fl-plans',PLANS);LS.set('fl-log',LOG);saveFav();presets(null);plansUI();logUI();const pn=j.prefs?applyPrefs(j.prefs):0;$('#lmsg').textContent='Restored '+n+' items'+(pn?' and your settings':'')+'.'}catch(x){$('#lmsg').textContent='That is not a backup file from this app.'}e.target.value=''};
 function capTags(e,pf){const t1=e.subject.toLowerCase(),t2=(e.place+' '+(e.notes||'')).toLowerCase(),out=[];[t1,t2].forEach(txt=>Object.keys(TAGS).forEach(k=>{if(txt.includes(k))out.push(...TAGS[k].split(' '))}));
 const sp0=ALL().find(p=>p[0]===e.place),reg=sp0&&sp0[3];if(reg&&RTAG[reg])out.push(...RTAG[reg].split(' '));out.push(e.lat>24&&e.lat<31.1&&e.lng>-87.7&&e.lng<-79.8?'#floridaphotography':'#landscapephotography','#naturephotography');
 const n=PF[pf].tags,u=[...new Set(out)];return n===1?(u[0]||'#anagarciaphoto'):u.slice(0,n-1).concat('#anagarciaphoto').join(' ')}
@@ -772,6 +787,36 @@ $('#thm').onchange=()=>{const v=$('#thm').value;if(v)document.documentElement.da
 TU.nl=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${z}/${y}/${x}.png`;ATTR.nl='Night lights: NASA Earth Observatory, VIIRS Black Marble (2016 composite). Brighter areas mean more light pollution.';
 $('#bm').addEventListener('change',()=>{TERR=0;TLK=''});
 TAGS.meteor='#meteorshower #shootingstars #astrophotography';TAGS.supermoon='#supermoon #supermoonphotography';
+
+/* Light pollution from NASA night lights */
+const LPT=new Map(),LPSTOPS=[[0,26,42,108],[.2,27,127,77],[.45,217,192,43],[.65,232,130,30],[.85,217,58,43],[1,255,255,255]];let LPK='',LPERR=0;
+function lpCol(v){const t=Math.min(1,Math.pow(v/200,.6));let i=1;while(i<LPSTOPS.length-1&&t>LPSTOPS[i][0])i++;const a=LPSTOPS[i-1],b=LPSTOPS[i],f=(t-a[0])/((b[0]-a[0])||1);return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f,90+140*t]}
+function lpTile(z,x,y){const k=z+'/'+x+'/'+y;if(LPT.has(k))return LPT.get(k);const u=TU.nl(z,x,y);
+const p=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+im.onload=()=>{try{const w=im.naturalWidth||256,h=im.naturalHeight||256,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),L=new Uint8Array(w*h),o=g.createImageData(w,h);
+for(let i=0;i<w*h;i++){const v=(d.data[i*4]+d.data[i*4+1]+d.data[i*4+2])/3,q=lpCol(v);L[i]=v;o.data[i*4]=q[0];o.data[i*4+1]=q[1];o.data[i*4+2]=q[2];o.data[i*4+3]=d.data[i*4+3]?q[3]:0}
+g.putImageData(o,0,0);res({url:c.toDataURL('image/png'),L,w,h})}catch(e){res({url:null,L:null,raw:u})}};
+im.onerror=()=>{const i2=new Image();i2.onload=()=>res({url:null,L:null,raw:u});i2.onerror=()=>{LPERR++;res({fail:1})};i2.src=u};im.src=u});LPT.set(k,p);return p}
+function drawLP(c,cm,S0){const g=document.getElementById('lpg');if(!g)return;if(!$('#lpon').checked||LPERR>6){if(LPK){g.innerHTML='';LPK=''}return}
+const z=Math.max(1,Math.min(8,Math.round(Math.log2(S0*(window.devicePixelRatio||1)*1.08*360/256)))),n=2**z,x0=Math.max(0,Math.floor((c[0]-170/S0+180)/360*n)),x1=Math.min(n-1,Math.floor((c[0]+170/S0+180)/360*n)),y0=Math.max(0,Math.floor((180-(cm+225/S0))/360*n)),y1=Math.min(n-1,Math.floor((180-(cm-225/S0))/360*n));
+g.setAttribute('transform',`translate(${(170-c[0]*S0).toFixed(2)} ${(225+cm*S0).toFixed(2)}) scale(${S0})`);const key=z+'|'+x0+'|'+x1+'|'+y0+'|'+y1;if(key===LPK)return;LPK=key;g.innerHTML='';if((x1-x0+1)*(y1-y0+1)>40)return;
+for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)lpTile(z,x,y).then(r=>{if(LPK!==key||r.fail)return;const im=document.createElementNS('http://www.w3.org/2000/svg','image');im.setAttribute('href',r.url||r.raw);if(!r.url)im.style.mixBlendMode='screen';im.setAttribute('x',x*360/n-180);im.setAttribute('y',y*360/n-180);im.setAttribute('width',360/n+.0008);im.setAttribute('height',360/n+.0008);g.appendChild(im)})}
+$('#lpon').onchange=()=>{LPK='';LPERR=0;render()};
+async function lpRead(lat,lng){const z=8,N=256,W=768,fx=(lng+180)/360*N,fy=(1-Math.log(Math.tan(lat*R)+1/Math.cos(lat*R))/Math.PI)/2*N,tx=Math.floor(fx),ty=Math.floor(fy);const jobs=[];
+for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=ty+dy;if(yy<0||yy>=N)return null;jobs.push(lpTile(z,((tx+dx)%N+N)%N,yy).then(r=>({dx,dy,r})))}
+const rs=await Promise.all(jobs);if(rs.some(o=>!o.r.L))return null;const G=new Uint8Array(W*W);
+rs.forEach(({dx,dy,r})=>{for(let j=0;j<256;j++)for(let i=0;i<256;i++)G[((dy+1)*256+j)*W+(dx+1)*256+i]=r.L[j*r.w+i]});
+const px=(fx-tx+1)*256,py=(fy-ty+1)*256,mpp=156543.034*Math.cos(lat*R)/N,Rk=55,Rp=Math.ceil(Rk*1000/mpp);let sl=0,nl=0,sa=0,na=0,vx=0,vy=0,tw=0,mx=0,mxx=0,mxy=0;
+for(let j=Math.max(0,Math.floor(py-Rp));j<=Math.min(W-1,Math.ceil(py+Rp));j++)for(let i=Math.max(0,Math.floor(px-Rp));i<=Math.min(W-1,Math.ceil(px+Rp));i++){const ex=(i+.5-px)*mpp,no=(py-j-.5)*mpp,d=Math.hypot(ex,no)/1000;if(d>Rk)continue;const v=G[j*W+i];
+if(d<=1.6){sl+=v;nl++}if(d<=10){sa+=v;na++}if(d>3){const w=Math.pow(v/255,2)/Math.pow(d,1.5),b=Math.atan2(ex,no);vx+=w*Math.sin(b);vy+=w*Math.cos(b);tw+=w}if(d>4&&v>mx)mx=v}
+let pd=1e9;if(mx>0)for(let j=Math.max(0,Math.floor(py-Rp));j<=Math.min(W-1,Math.ceil(py+Rp));j++)for(let i=Math.max(0,Math.floor(px-Rp));i<=Math.min(W-1,Math.ceil(px+Rp));i++){const ex=(i+.5-px)*mpp,no=(py-j-.5)*mpp,d=Math.hypot(ex,no)/1000;if(d>4&&d<=Rk&&G[j*W+i]>=.85*mx&&d<pd){pd=d;mxx=ex;mxy=no}}const bear=(Math.atan2(vx,vy)/R+360)%360;return{local:nl?sl/nl:0,area:na?sa/na:0,dome:tw>0?bear:null,dir:tw>0?Math.hypot(vx,vy)/tw:0,peak:mx,peakKm:Math.hypot(mxx,mxy)/1000,peakB:(Math.atan2(mxx,mxy)/R+360)%360}}
+function lpClass(a){return a<3?['Very dark','Almost no satellite-visible light nearby. Excellent for the Milky Way.']:a<8?['Dark','Rural skies. The Milky Way should show well away from the glow direction.']:a<20?['Rural to suburban','Some glow. The Milky Way core is still possible, but expect a bright horizon toward towns.']:a<45?['Suburban','Noticeable skyglow. Bright stars, planets and the moon are fine; the Milky Way will be faint.']:a<90?['Bright suburban','Strong skyglow. Best for moon, planets, sunrise and sunset rather than faint sky.']:['City','Very bright sky. Plan for the moon, planets, skylines and long exposures with a light-pollution filter.']}
+$('#lpgo').onclick=async()=>{const el=$('#lpres'),s=S();el.textContent='Reading NASA night lights around the pin…';let r=null;try{r=await lpRead(s.lat,s.lng)}catch(e){}
+if(!r){el.innerHTML='Couldn’t read the night-light data right now. Check your connection and try again, or use one of the atlases below.';return}
+const c=lpClass(r.area),loc=lpClass(r.local)[0],core=horiz(s.t,s.lat,s.lng,ST[0]),ang=(a,b)=>Math.abs(((a-b+540)%360)-180);let tip='';
+if(r.dome!=null&&r.dir>.25&&r.area>=3){tip='<p><b>Tip:</b> the strongest glow is toward '+brg(r.dome)+'. Aim away from it for night shots.';if(core.alt>0)tip+=ang(core.az,r.dome)<45?' At your chosen time the Milky Way core is toward '+brg(core.az)+', close to that glow.':' At your chosen time the Milky Way core is toward '+brg(core.az)+', away from the glow.';tip+='</p>'}
+const pk=r.peak>=40&&r.peakKm<=55?'<tr><td>Brightest lights nearby</td><td>'+ds1(r.peakKm/1.609)+' '+brg(r.peakB)+'</td></tr>':'';
+el.innerHTML='<p><b>'+c[0]+'</b> around this pin. '+c[1]+'</p><table><tr><td>Lights right at the pin</td><td>'+loc+'</td></tr><tr><td>Average within 6 mi</td><td>'+c[0]+'</td></tr>'+(r.dome!=null&&r.area>=3?'<tr><td>Strongest glow toward</td><td>'+brg(r.dome)+'</td></tr>':'')+pk+'</table>'+tip+'<p class="note">Approximate. It reads NASA satellite lights (VIIRS Black Marble, 2016) within about 34 miles. It is not a measured sky brightness or an official Bortle class.</p>'};
 function drawRadar(c,cm,S0){const g=document.getElementById('rg2');if(!g)return;if(!$('#rdon').checked||RERR>2){if(RLK){g.innerHTML='';RLK=''}return}
 const z=Math.max(1,Math.min(9,Math.round(Math.log2(S0*(window.devicePixelRatio||1)*1.08*360/256)))),n=2**z,x0=Math.max(0,Math.floor((c[0]-170/S0+180)/360*n)),x1=Math.min(n-1,Math.floor((c[0]+170/S0+180)/360*n)),y0=Math.max(0,Math.floor((180-(cm+225/S0))/360*n)),y1=Math.min(n-1,Math.floor((180-(cm-225/S0))/360*n));
 g.setAttribute('transform',`translate(${(170-c[0]*S0).toFixed(2)} ${(225+cm*S0).toFixed(2)}) scale(${S0})`);const bk=Math.floor(Date.now()/3e5),key=z+'|'+x0+'|'+x1+'|'+y0+'|'+y1+'|'+bk;if(key===RLK)return;RLK=key;g.innerHTML='';if((x1-x0+1)*(y1-y0+1)>40)return;
@@ -982,6 +1027,21 @@ const SKYOBJ=[{id:'sun',n:'Sun',k:'body',col:'#ffc83a'},{id:'moon',n:'Moon',k:'b
 function skyPos(o,t,s){if(o.id==='sun')return sp(t,s);if(o.id==='moon')return mp(t,s);let eq;if(o.k==='planet')eq=planetEq(o.n,t);else eq=precEq(o.ra,o.dec,toDays(t)/36525);return horiz(t,s.lat,s.lng,eq)}
 (function(){const sel=$('#arfind');const g=(l,f)=>'<optgroup label="'+l+'">'+SKYOBJ.filter(f).map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('')+'</optgroup>';
 sel.innerHTML='<option value="">Nothing</option>'+g('Sun, Moon and Milky Way',o=>o.k==='body'||o.id==='core')+g('Planets',o=>o.k==='planet')+g('Bright stars',o=>o.k==='star').replace(/<option/g,'<option')+g('Galaxies, nebulae and clusters',o=>o.k==='dso'&&o.id!=='core')})();
+
+/* What's up tonight */
+let TNK='';
+function tonightUI(s){const el=$('#tonight');if(!el)return;const key=s.t0+'|'+s.lat.toFixed(2)+'|'+s.lng.toFixed(2)+'|'+s.tz+'|'+UNIT;if(key===TNK)return;TNK=key;
+const sa=t=>sp(t,s).alt,xs=cross(sa,-.833,s.t0,s.t0+2*DAY,18e4),ssT=xs.find(o=>!o.up),srT=ssT&&xs.find(o=>o.up&&o.t>ssT.t),N0=ssT?ssT.t:s.t0+18*36e5,N1=srT?srT.t:s.t0+30*36e5,st=9e5,T=[];for(let t=N0;t<=N1;t+=st)T.push(t);
+let lim=-12;if(!T.some(t=>sa(t)<lim))lim=-6;if(!T.some(t=>sa(t)<lim))lim=99;const d18=T.filter(t=>sa(t)<-18),dk=T.filter(t=>sa(t)<lim),D0=dk[0],D1=dk[dk.length-1];
+if(!dk.length){el.innerHTML='<p>The sky never gets dark enough for stars at this place and date.</p>';return}
+const rows=[];SKYOBJ.forEach(o=>{if(o.id==='sun')return;let best=null,f=null,l=null;const ts=o.id==='moon'?T:dk;ts.forEach(t=>{const p=skyPos(o,t,s);if(!best||p.alt>best.alt)best={t,alt:p.alt,az:p.az};if(p.alt>10){if(f==null)f=t;l=t}});if(best)rows.push({o,best,f,l})});
+const kindOf=o=>o.id==='moon'?0:o.k==='planet'?1:o.id==='core'?2:o.k==='star'?3:4,lab={0:'Moon',1:'Planet',2:'Milky Way',3:'Star',4:'Deep sky'};
+const fd=d18.length?d18:dk,mi=moonIll((N0+N1)/2),moonFree=fd.filter(t=>mp(t,s).alt<-1),fm=moonFree[0],lm=moonFree[moonFree.length-1];
+const pick=[].concat(rows.filter(r=>r.o.id==='moon'),rows.filter(r=>r.o.k==='planet'&&r.best.alt>10).sort((a,b)=>(/Uranus|Neptune/.test(a.o.n)-/Uranus|Neptune/.test(b.o.n))||b.best.alt-a.best.alt),rows.filter(r=>r.o.id==='core'&&r.best.alt>5),rows.filter(r=>r.o.k==='star'&&r.best.alt>=20).slice(0,6),rows.filter(r=>r.o.k==='dso'&&r.o.id!=='core'&&r.best.alt>=25).slice(0,6));
+const up=r=>r.f==null?'Stays low':fmt(r.f,s.tz)+' to '+fmt(r.l,s.tz);
+el.innerHTML='<p>Sunset <b>'+(ssT?fmt(ssT.t,s.tz):'none')+'</b>. '+(d18.length?'Fully dark sky':'Dark sky')+' from <b>'+fmt(fd[0],s.tz)+'</b> to <b>'+fmt(fd[fd.length-1]+st,s.tz)+'</b>. Sunrise <b>'+(srT?fmt(srT.t,s.tz):'none')+'</b>.</p><p>Moon <b>'+Math.round(mi.f*100)+'% lit</b>, '+phName(mi.ph).toLowerCase()+'. '+(moonFree.length?'Moon-free dark sky: <b>'+fmt(fm,s.tz)+' to '+fmt(lm+st,s.tz)+'</b>.':'The moon is up all night, so faint objects will look washed out.')+'</p>'+
+'<div class="scroll"><table><tr><th>Object</th><th>Best view</th><th>Above 10°</th><th></th></tr>'+pick.map(r=>`<tr><td><b>${esc(r.o.n)}</b><br><span class="note">${lab[kindOf(r.o)]}${/Uranus|Neptune/.test(r.o.n)?' (needs a telescope)':''}</span></td><td>${fmt(r.best.t,s.tz)}<br>${fx(r.best.alt,0)}° up, ${brg(r.best.az)}</td><td>${r.o.id==='moon'&&r.best.alt<=0?'Not up tonight':up(r)}</td><td><button class="sec" data-wfind="${r.o.id}" type="button">Find</button></td></tr>`).join('')+'</table></div>'}
+$('#tonight').onclick=e=>{const b=e.target.closest('button[data-wfind]');if(!b)return;document.querySelector('#tabs [data-t=ar]').click();$('#arfind').value=b.dataset.wfind;window.scrollTo({top:0,behavior:'smooth'})};
 let SKC={k:'',v:[]};
 function skyAt(t,s){const k=Math.round(t/6e4)+'|'+s.lat.toFixed(2)+s.lng.toFixed(2);if(SKC.k!==k){SKC={k,v:SKYOBJ.map(o=>{const p=skyPos(o,t,s);return{o,az:p.az,alt:p.alt}})}}return SKC.v}
 function riseText(o,t,s){const f=q=>skyPos(o,q,s).alt,r=cross(f,o.id==='sun'?-.833:o.id==='moon'?.133:-.5667,t,t+864e5,6e5);const up=r.find(x=>x.up),dn=r.find(x=>!x.up);return up?'rises '+fmt(up.t,s.tz):dn?'sets '+fmt(dn.t,s.tz):'is not up in the next day'}
