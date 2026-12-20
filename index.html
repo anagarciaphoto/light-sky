@@ -230,12 +230,17 @@ a{color:var(--ac)}
 <h2>Today<span class="dt" data-d="day"></span></h2>
 <div id="todayidea"></div>
 <div id="todaybody"></div>
+<h3 style="margin-top:14px">Sunrise and sunset outlook</h3>
+<div id="todayq"><p class="note">Loading the forecast…</p></div>
 </section>
 
 <section id="t-sun" class="card" hidden>
 <h2>Sun and moon through the day<span class="dt" data-d="day"></span></h2>
 <svg id="sunchart" class="pol" viewBox="0 0 320 320"></svg>
-<div class="lg"><span><i style="background:var(--sun)"></i>Sun path</span><span><i style="background:var(--moon)"></i>Moon path</span><span>Filled dot: rise · Ring: set · Edge of circle is the horizon, centre is straight up</span></div>
+<div class="lg"><span><i style="background:var(--sun)"></i>Sun path</span><span><i style="background:var(--moon)"></i>Moon path</span><span>Filled dot: rise · Ring: set · Edge of circle is the horizon, centre is straight up</span><span>Small dots: each hour of the day · Dashed grey: sun path on Jun 21 (outer) and Dec 21 (inner)</span></div>
+<h2 style="margin-top:16px">Sun height through the day<span class="dt" data-d="day"></span></h2>
+<svg id="altchart" viewBox="0 0 340 176" width="100%" role="img" aria-label="Sun and moon height through the day"></svg>
+<div class="lg"><span><i style="background:var(--sun)"></i>Sun</span><span><i style="background:var(--moon)"></i>Moon (dashed)</span><span><i style="background:var(--g)"></i>Golden hour</span><span><i style="background:var(--c)"></i>Twilight</span><span>Dotted line: planner time</span></div>
 <h2 style="margin-top:16px">Light across 24 hours<span class="dt" data-d="day"></span></h2>
 <div id="strip"></div>
 <div class="lg"><span><i style="background:var(--d)"></i>Day</span><span><i style="background:var(--g)"></i>Golden</span><span><i style="background:var(--c)"></i>Civil</span><span><i style="background:var(--n)"></i>Nautical</span><span><i style="background:var(--a)"></i>Astro</span><span><i style="background:var(--k)"></i>Night</span><span><i style="background:var(--moon)"></i>Moon up (lower bar)</span><span><i style="background:var(--cur)"></i>Chosen time</span></div>
@@ -243,6 +248,11 @@ a{color:var(--ac)}
 <div id="sundet" class="scroll"></div>
 <h2 style="margin-top:16px">Moon details for the day<span class="dt" data-d="day"></span></h2>
 <div id="moondet" class="scroll"></div>
+<h2 style="margin-top:16px">Shadow length<span class="dt" data-d="dt"></span></h2>
+<p class="note">How long a shadow is at the planner time, and through the day. Handy for portraits, buildings and trees.</p>
+<div class="grid"><label>Quick pick<select id="sh_q"><option value="">Choose…</option><option value="1.7">Person, 5 ft 7 in</option><option value="1.2">Child</option><option value="1.5">Car</option><option value="3">One-story eave</option><option value="7">Two-story house</option><option value="15">Tree</option></select></label><label>Object height <span id="sh_u"></span><input id="sh_h" type="number" value="6" min="0.1" step="any"></label></div>
+<div id="sh_out" class="kv" style="margin-top:10px"></div>
+<div id="sh_tbl" class="scroll"></div>
 <h2 style="margin-top:16px">Through the year</h2>
 <p class="note">Where the sun rises and sets on the horizon across the year at this spot, plus full moonrises. If you placed a subject pin on the Map tab, its direction is drawn as a dashed line and the dates it lines up are listed.</p>
 <button class="sec" id="yrgo" type="button">Show the year</button> <span id="yrmsg" class="note"></span>
@@ -454,7 +464,9 @@ const P=(az,alt)=>{const r=RR*(90-alt)/90,a=az*R;return[+(C+r*Math.sin(a)).toFix
 const base=()=>{let s='<circle cx="160" cy="160" r="138" class="hz"/>';[30,60].forEach(a=>s+=`<circle cx="160" cy="160" r="${RR*(90-a)/90}" class="rg"/>`);s+='<path d="M160 22V298M22 160H298" class="rg"/>';[['N',160,14],['E',310,164],['S',160,318],['W',10,164]].forEach(([l,x,y])=>s+=`<text x="${x}" y="${y}" class="cd" text-anchor="middle">${l}</text>`);return s};
 function pth(fn,t0,t1,step){let d='',on=false;for(let t=t0;t<=t1;t+=step){const p=fn(t);if(p.alt>=0){const[x,y]=P(p.az,p.alt);d+=(on?'L':'M')+x+' '+y;on=true}else on=false}return d}
 function sunChart(s,ev){let o=base();
+{const yy=+ymdz(s.t,s.tz).slice(0,4);[[6,21],[12,21]].forEach(([m,d])=>{const tt=l2u(yy,m,d,0,0,s.tz);o+=`<path d="${pth(t=>sp(t,s),tt,tt+864e5,12e5)}" fill="none" stroke="var(--mu)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`})}
 o+=`<path d="${pth(t=>sp(t,s),s.t0,s.t1,6e5)}" class="sunp"/><path d="${pth(t=>mp(t,s),s.t0,s.t1,6e5)}" class="moonp"/>`;
+{const hf=new Intl.DateTimeFormat('en-US',{hour:'numeric',timeZone:s.tz});for(let h=0;h<24;h++){const t=s.t0+h*36e5,p=sp(t,s);if(p.alt>1){const[x,y]=P(p.az,p.alt);o+=`<circle cx="${x}" cy="${y}" r="2.5" fill="var(--sun)" stroke="var(--ink)" stroke-width=".6"/>`;if(h%2===0)o+=`<text x="${x+4}" y="${y-4}" class="lb" style="font-size:9px">${hf.format(t).replace(' ','').toLowerCase()}</text>`}}}
 ev.filter(e=>e.mk).forEach(e=>{const[x,y]=P(e.az,0),col=e.k==='s'?'var(--sun)':'var(--moon)';o+=`<circle cx="${x}" cy="${y}" r="5" fill="${e.up?col:'var(--sf)'}" stroke="${col}" stroke-width="2"><title>${e.l} ${brg(e.az)}</title></circle>`});
 [[sp(s.t,s),'var(--sun)','Sun'],[mp(s.t,s),'var(--moon)','Moon']].forEach(([p,c,n])=>{if(p.alt>=0){const[x,y]=P(p.az,p.alt);o+=`<circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x+11}" y="${y+3}" class="lb">${n}</text>`}});
 $('#sunchart').innerHTML=o}
@@ -489,7 +501,7 @@ const frames=Math.floor(mins*60/(fr+2));
 $('#startools').innerHTML=cell(fx(npf,1)+' s','Longest sharp-star exposure (NPF rule)')+cell(fx(r500,1)+' s','500 rule (more forgiving)')+cell(fx(fovH,0)+'° × '+fx(fovV,0)+'°','Field of view')+cell(fx(arc,1)+'°','Sky rotation in session')+cell(fx(arc/fovH*100)+'%','Trail length vs frame width (toward the equator)')+cell(frames+' frames','Stack count at '+fr+' s plus 2 s gaps')+cell(fx(s.lat,0)+'° up','Polaris height; circular trails centre on it');
 $('#dark').innerHTML='Moonless astronomical night: <b>'+rg(ranges(t=>sp(t,s).alt<-18&&mp(t,s).alt<.133,s),s)+'</b><br>Astronomical night, any moon: '+rg(ranges(t=>sp(t,s).alt<-18,s),s);
 const rows=ST.map(st=>({n:st.n,...horiz(s.t,s.lat,s.lng,st)})).filter(x=>x.alt>0).sort((a,b)=>b.alt-a.alt);
-try{tonightUI(s)}catch(e){}try{notesLoad(s)}catch(e){}try{if(!$('#t-today').hidden)todayUI(s)}catch(e){}try{conjUI(s)}catch(e){}try{wlUI()}catch(e){}$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
+try{tonightUI(s)}catch(e){}try{notesLoad(s)}catch(e){}try{shadowUI(s)}catch(e){}try{altChart(s)}catch(e){}try{if(!$('#t-today').hidden)todayUI(s)}catch(e){}try{conjUI(s)}catch(e){}try{wlUI()}catch(e){}$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
 
 const ev0=+$('#ev').value+(+$('#ec').value||0),nd=+$('#nd').value,iso=+$('#iso').value,t=N*N*Math.pow(2,nd)/(Math.pow(2,ev0)*iso/100);
 const sh=t=>t>=1?(t>=10?Math.round(t):t.toFixed(1))+' s':'1/'+Math.round(1/t)+' s';
@@ -641,7 +653,7 @@ const dt=new Date();$('#date').value=dt.toLocaleDateString('en-CA');
 $('#geo').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lng').value=p.coords.longitude.toFixed(4);$('#preset').value='x';$('#tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone;$('#geomsg').textContent='';render()},()=>$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.')}catch(e){$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.'}};
 const GRP={today:['today'],plan:['map','best','wx'],sky:['sun','moon','compass','ar','stars'],shoot:['exp','log']},GLAST={today:'today',plan:'map',sky:'sun',shoot:'exp'};
 function grpSync(t){const g=Object.keys(GRP).find(k=>GRP[k].includes(t))||'plan';GLAST[g]=t;document.querySelectorAll('#grp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));document.querySelectorAll('#tabs button').forEach(x=>x.hidden=!GRP[g].includes(x.dataset.t));$('#tabs').hidden=GRP[g].length<2}
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['today','map','best','sun','moon','compass','ar','stars','exp','wx','log'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t!=='ar'&&typeof arStop==='function'&&AR.mode!=='off')arStop();$('#camera').hidden=!['stars','exp'].includes(b.dataset.t);grpSync(b.dataset.t);if(b.dataset.t==='today'){try{todayUI(S())}catch(e){}}});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['today','map','best','sun','moon','compass','ar','stars','exp','wx','log'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t!=='ar'&&typeof arStop==='function'&&AR.mode!=='off')arStop();$('#camera').hidden=!['stars','exp'].includes(b.dataset.t);grpSync(b.dataset.t);if(b.dataset.t==='sun'){try{altChart(S())}catch(e){}}if(b.dataset.t==='today'){try{todayUI(S())}catch(e){}}});
 document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>document.querySelector('#tabs [data-t='+GLAST[b.dataset.g]+']').click());
 $('#find').onclick=find;
 TIPS.canyon=['Canyons and desert: shoot when the sun is low, since direct midday light flattens the rock.','Slot canyons: light is dim and bounced, so expect ISO 400 to 800 on a tripod and expose for the lit wall.','Use f/11 and focus about one third into the scene.'];
@@ -1286,6 +1298,32 @@ NF.forEach(f=>L.push(f[1]+': '+((n&&n[f[0]])||'(not set)')));L.push('');
 if(r)L.push('Sunrise on '+dateS(s.t,s.tz)+': '+fmt(r.t,s.tz)+', toward '+brg(sp(r.t,s).az));if(d)L.push('Sunset on '+dateS(s.t,s.tz)+': '+fmt(d.t,s.tz)+', toward '+brg(sp(d.t,s).az));
 L.push('','Made with Ana’s Light & Sky Planner');dl(L.join('\n'),'text/plain','spot-guide-'+nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'.txt');$('#snmsg').textContent='Guide downloaded.'};
 
+
+/* Sun height chart, shadow length, sunrise and sunset outlook */
+function altChart(s){const el=$('#altchart');if(!el||$('#t-sun').hidden)return;const W=340,H=176,L=30,Rr=8,T=10,B=24,t0=s.t0,t1=s.t0+864e5,N=144,sun=[],mn=[];for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;sun.push(sp(t,s).alt);mn.push(mp(t,s).alt)}
+const mx=Math.max(30,Math.ceil((Math.max(...sun)+5)/10)*10),lo=-20,X=i=>L+i/N*(W-L-Rr),Y=a=>T+(mx-a)/(mx-lo)*(H-T-B);let o='';
+const band=(f,col,op)=>{let st=null;for(let i=0;i<=N+1;i++){const on=i<=N&&f(sun[i]);if(on&&st==null)st=i;if(!on&&st!=null){o+=`<rect x="${X(st)}" y="${T}" width="${Math.max(1,X(i-1)-X(st))}" height="${H-T-B}" fill="${col}" opacity="${op}"/>`;st=null}}};
+band(a=>a>=-6&&a<-.833,'var(--c)',.55);band(a=>a>=-.833&&a<6,'var(--g)',.7);
+for(let a=Math.ceil(lo/30)*30;a<=mx;a+=30)o+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--ln)" ${a===0?'stroke-width="1.6" stroke="var(--mu)"':''}/><text x="${L-4}" y="${Y(a)+3}" text-anchor="end" font-size="9" fill="var(--ink)">${a}°</text>`;
+[0,6,12,18,24].forEach(h=>{o+=`<text x="${X(h*6)}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--ink)">${['12a','6a','12p','6p','12a'][h/6]}</text>`});
+const line=(arr,col,dash)=>{let d='';arr.forEach((a,i)=>{d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(Math.max(lo,a)).toFixed(1)});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${dash?'stroke-dasharray="5 3"':''}/>`};
+o+=line(mn,'var(--moon)',1)+line(sun,'var(--sun)',0);const ti=Math.max(0,Math.min(N,(s.t-t0)/(t1-t0)*N));o+=`<line x1="${X(ti)}" x2="${X(ti)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="1 3"/>`;
+const si=sun.indexOf(Math.max(...sun));o+=`<text x="${X(si)}" y="${Y(sun[si])-5}" text-anchor="middle" font-size="9" fill="var(--ink)">${fx(sun[si],0)}° at ${fmt(t0+(t1-t0)*si/N,s.tz)}</text>`;el.innerHTML=o}
+$('#sh_q').onchange=()=>{const v=+$('#sh_q').value;if(v){$('#sh_h').value=UNIT==='met'?v:Math.round(v*3.281*10)/10;shadowUI(S())}};
+function shadowUI(s){const o=$('#sh_out');if(!o)return;$('#sh_u').textContent='('+(UNIT==='met'?'m':'ft')+')';const h=+$('#sh_h').value;if(!(h>0)){o.innerHTML='<div class="note">Enter a height.</div>';$('#sh_tbl').innerHTML='';return}
+const u=UNIT==='met'?'m':'ft',len=a=>a<=.5?null:h/Math.tan(a*R),fl=v=>v==null?'none (sun is down)':v>20*h?'more than 20× the height':fx(v,v<10?1:0)+' '+u,p=sp(s.t,s),L0=len(p.alt);
+o.innerHTML=kvc(fx(p.alt,1)+'°','Sun height now')+kvc(fl(L0),'Shadow length')+(L0!=null&&L0<=20*h?kvc(fx(L0/h,2)+'×','Shadow compared with height'):'')+(L0!=null?kvc(brg((p.az+180)%360),'Shadow points toward'):'');
+const rows=[];for(let k=0;k<24;k++){const t=s.t0+k*36e5,q=sp(t,s);if(q.alt>3){const l=len(q.alt);rows.push(`<tr><td>${fmt(t,s.tz)}</td><td>${fx(q.alt,0)}°</td><td>${l>20*h?'very long':fx(l,l<10?1:0)+' '+u}</td><td>${brg((q.az+180)%360)}</td></tr>`)}}
+$('#sh_tbl').innerHTML=rows.length?'<table><tr><th>Time</th><th>Sun height</th><th>Shadow</th><th>Points toward</th></tr>'+rows.join('')+'</table>':'<p class="note">The sun does not rise high enough for shadows on this day.</p>'}
+let QK='',QAT=0,QBUSY=0;
+async function qualityUI(s,force){const el=$('#todayq');if(!el)return;const key=s.lat.toFixed(2)+','+s.lng.toFixed(2);if(!force&&QK===key&&Date.now()-QAT<18e5)return;if(QBUSY)return;QBUSY=1;if(QK!==key)el.innerHTML='<p class="note">Loading the forecast…</p>';
+try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000),r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+s.lat.toFixed(4)+'&longitude='+s.lng.toFixed(4)+'&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&daily=sunrise,sunset&forecast_days=6&timezone=auto',{signal:c.signal});clearTimeout(tm);if(!r.ok)throw 0;const w=await r.json(),H=w.hourly,tz=w.timezone||s.tz,ix=new Map(H.time.map((t,i)=>[t,i])),pad=n=>String(n).padStart(2,'0');
+const ev=(e)=>{if(!e)return null;const[ds,tt]=e.split('T'),[hh,mm]=tt.split(':').map(Number),h=mm>=30?hh+1:hh,i=ix.get(ds+'T'+pad(Math.min(23,h))+':00');if(i==null)return null;const[y,m,d]=ds.split('-').map(Number);return{i,t:l2u(y,m,d,hh,mm,tz)}};
+const cell=e=>{if(!e)return'<span class="note">n/a</span>';if(e.t<Date.now()-36e5)return'<span class="note">past</span>';const v=wlColor(H.cloud_cover_low[e.i],H.cloud_cover_mid[e.i],H.cloud_cover_high[e.i],H.precipitation_probability[e.i]||0);return chip(v,'high '+H.cloud_cover_high[e.i]+'% · mid '+H.cloud_cover_mid[e.i]+'% · low '+H.cloud_cover_low[e.i]+'%')};
+const rows=w.daily.time.map((ds,di)=>`<tr><td><b>${dateS(Date.parse(ds+'T12:00:00Z'),'UTC')}</b></td><td>${cell(ev(w.daily.sunrise[di]))}</td><td>${cell(ev(w.daily.sunset[di]))}</td></tr>`).join('');
+el.innerHTML='<div class="scroll"><table><tr><th>Day</th><th>Sunrise</th><th>Sunset</th></tr>'+rows+'</table></div><p class="note">Score from 0 to 100 for color in the sky at '+esc(placeName(s))+'. High and middle clouds around 40 to 75% catch the color best; thick low clouds and rain block it. A forecast, not a promise. Weather by Open-Meteo.</p>';QK=key;QAT=Date.now()}
+catch(e){el.innerHTML='<p class="note">Couldn’t reach the forecast service. <button class="sec" id="todayqr" type="button">Try again</button></p>';QK=key;QAT=Date.now()-18e5+3e4}finally{QBUSY=0}}
+
 /* Today */
 function todayUI(s){const idea=$('#todayidea'),body=$('#todaybody');if(!idea)return;try{tonightUI(s)}catch(e){}const T=TONV,sa=t=>sp(t,s).alt,xs=cross(sa,-.833,s.t0,s.t0+DAY,18e4),sr=xs.find(o=>o.up),ss=xs.find(o=>!o.up),g=cross(sa,6,s.t0,s.t0+DAY,18e4),gm=g.find(o=>o.up),ge=g.find(o=>!o.up&&(!gm||o.t>gm.t)),moon=SKYOBJ.find(o=>o.id==='moon'),mi=moonIll(s.t0+12*36e5);
 let tx='';const core=T&&T.pick.find(r=>r.o.id==='core'),mfree=T&&T.fm&&T.lm&&T.lm-T.fm>=2*36e5;
@@ -1296,7 +1334,7 @@ else if(mfree)tx='Moon-free dark sky from '+fmt(T.fm,s.tz)+' to '+fmt(T.lm,s.tz)
 else tx='Sunset at '+(ss?fmt(ss.t,s.tz):'none')+(ge?', with golden light from '+fmt(ge.t,s.tz):'')+'. A good evening to scout color and shapes.';
 const wl=WLBEST&&Date.now()-WLBEST.at<6*36e5&&WLBEST.l.length?WLBEST.l[0]:null;
 idea.innerHTML='<p style="font-size:1.05rem;margin:0 0 8px"><b>Tonight’s idea:</b> '+esc(tx)+'</p>'+(wl?'<p class="note" style="margin-top:0">Best forecast among your saved spots: <b>'+esc(wl.txt)+'</b> (score '+wl.v+').</p>':'');
-const nl=noteLine(s.lat,s.lng);
+const nl=noteLine(s.lat,s.lng);qualityUI(s);
 body.innerHTML='<p><b>'+esc(placeName(s))+'</b></p>'+nl+'<div class="scroll"><table><tr><th></th><th>Time</th><th>Direction</th></tr>'+
 '<tr><td>Sunrise</td><td>'+(sr?fmt(sr.t,s.tz):'none')+'</td><td>'+(sr?brg(sp(sr.t,s).az):'')+'</td></tr>'+
 '<tr><td>Golden light</td><td>'+(gm?'until '+fmt(gm.t,s.tz):'')+(gm&&ge?' · ':'')+(ge?'from '+fmt(ge.t,s.tz):'')+'</td><td></td></tr>'+
@@ -1305,7 +1343,7 @@ body.innerHTML='<p><b>'+esc(placeName(s))+'</b></p>'+nl+'<div class="scroll"><ta
 (T&&T.pick.length?'<h3 style="margin-top:14px">Up tonight</h3><div class="scroll"><table>'+T.pick.filter(r=>r.o.id!=='moon').slice(0,6).map(r=>`<tr><td><b>${esc(r.o.n)}</b></td><td>${fmt(r.best.t,s.tz)}, ${fx(r.best.alt,0)}° up, ${brg(r.best.az)}</td><td><button class="sec" data-wfind="${r.o.id}" type="button">Find</button></td></tr>`).join('')+'</table></div>':'')+
 (wl?'<h3 style="margin-top:14px">Best chances from your saved spots</h3><ul>'+WLBEST.l.map(x=>'<li>'+esc(x.txt)+' <b>('+x.v+')</b></li>').join('')+'</ul>':'')+
 '<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="todaywl" type="button">'+(wl?'Refresh':'Check')+' the forecast for my saved spots</button><button class="sec" data-go="stars" type="button">Full tonight list</button><button class="sec" data-go="map" type="button">Open the map</button></p><p class="note" id="todaymsg"></p>'}
-$('#t-today').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wfind){document.querySelector('#tabs [data-t=ar]').click();$('#arfind').value=b.dataset.wfind;window.scrollTo({top:0,behavior:'smooth'})}else if(b.dataset.go){document.querySelector('#tabs [data-t='+b.dataset.go+']').click();window.scrollTo({top:0,behavior:'smooth'})}else if(b.id==='todaywl'){$('#todaymsg').textContent='Checking the forecast…';$('#wlgo').click();setTimeout(()=>{const m=$('#todaymsg');if(m&&m.textContent.startsWith('Checking'))m.textContent=$('#wlmsg').textContent},4000)}};
+$('#t-today').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wfind){document.querySelector('#tabs [data-t=ar]').click();$('#arfind').value=b.dataset.wfind;window.scrollTo({top:0,behavior:'smooth'})}else if(b.dataset.go){document.querySelector('#tabs [data-t='+b.dataset.go+']').click();window.scrollTo({top:0,behavior:'smooth'})}else if(b.id==='todayqr'){qualityUI(S(),true)}else if(b.id==='todaywl'){$('#todaymsg').textContent='Checking the forecast…';$('#wlgo').click();setTimeout(()=>{const m=$('#todaymsg');if(m&&m.textContent.startsWith('Checking'))m.textContent=$('#wlmsg').textContent},4000)}};
 
 /* Photo import */
 function exifParse(buf){const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)throw new Error('notjpeg');let p=2,base=-1;while(p+4<v.byteLength){const m=v.getUint16(p);if(m===0xFFDA||m<0xFF00)break;if(m===0xFFE1&&p+10<v.byteLength&&v.getUint32(p+4)===0x45786966){base=p+10;break}p+=2+v.getUint16(p+2)}
@@ -1365,7 +1403,7 @@ $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
 /* Update notice */
-const BUILD='2026-12-20-j';
+const BUILD='2026-12-20-k';
 (function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
 function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
 $('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
