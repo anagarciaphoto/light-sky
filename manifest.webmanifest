@@ -1,6 +1,6 @@
 {
- "name": "Fieldlight Photo Planner",
- "short_name": "Fieldlight",
+ "name": "Ana's Light & Sky Planner",
+ "short_name": "Light & Sky",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
