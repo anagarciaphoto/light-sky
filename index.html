@@ -153,6 +153,12 @@ a{color:var(--ac)}
 <div id="outlook" class="scroll"></div>
 <h2 style="margin-top:16px">Beach: tide and light</h2>
 <div id="tidelight" class="scroll"></div>
+<h2 style="margin-top:16px">Watch list: your spots, next 5 days</h2>
+<p class="note">Tick the spots to watch. The planner checks the live cloud and rain forecast and scores each sunrise, sunset and night sky.</p>
+<div id="wlsel" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0"></div>
+<p><button id="wlgo" type="button">Check the forecast for these spots</button> <span id="wlmsg" class="note"></span></p>
+<div id="wlres"></div>
+<p class="note">Scores are estimates from the cloud layers and rain chance. High and middle clouds with a clear horizon give the best colour. Forecasts change, so check again the day before.</p>
 </section>
 
 <section id="t-moon" class="card" hidden>
@@ -168,7 +174,7 @@ a{color:var(--ac)}
 
 <section id="t-log" class="card" hidden>
 <h2>Plans and shot log</h2>
-<p class="note">Everything here is saved in this browser. Use Back up everything in the Shot log section to save a copy or move to another device.</p>
+<p class="note">Everything here is saved in this browser. Use Back up everything in the Shot log section to save a copy or move to another device. Photos and voice notes stay on this device and are not part of the backup file.</p>
 <div id="lgtabs" class="subtabs"><button type="button" data-l="plans" aria-pressed="true">Shot plans</button><button type="button" data-l="log" aria-pressed="false">Shot log</button><button type="button" data-l="evt" aria-pressed="false">Moon and sky events</button><button type="button" data-l="cap" aria-pressed="false">Caption helper</button></div>
 <div class="lp on" data-l="plans">
 <h3>Save a plan</h3><p class="note">A plan saves the spot, date and time currently set in the planner. Set them on the Map tab first.</p>
@@ -183,7 +189,7 @@ a{color:var(--ac)}
 <label style="margin-top:8px">Notes<textarea id="ln" rows="2"></textarea></label>
 <p><button id="lbtn" type="button">Add to log</button> <span id="lmsg" class="note"></span></p>
 <div class="scroll"><table id="llist"></table></div>
-<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="lcsv" type="button">Export CSV</button><button class="sec" id="lbk" type="button">Back up everything</button><button class="sec" id="lrs" type="button">Restore from backup</button><input id="lfile" type="file" accept="application/json,.json" hidden></p>
+<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="lcsv" type="button">Export CSV</button><button class="sec" id="lbk" type="button">Back up everything</button><button class="sec" id="lrs" type="button">Restore from backup</button><input id="lfile" type="file" accept="application/json,.json" hidden><input id="lphoto" type="file" accept="image/*" hidden></p>
 </div>
 <div class="lp" data-l="evt">
 <h3>Moon and sky events</h3><p class="note">Upcoming supermoons, full moons, eclipses and meteor showers. Make a plan for the spot set in the planner, or draft a caption to tease the event.</p>
@@ -239,8 +245,10 @@ a{color:var(--ac)}
 <h2 style="margin-top:16px">Milky Way core<span class="dt" data-d="day"></span></h2><div id="mwday" class="note"></div><div class="scroll"><table id="mwmon"></table></div>
 <h2 style="margin-top:16px">Meteor showers</h2><div class="scroll"><table id="meteors"></table></div>
 <p class="note">Peak dates shift by a day from year to year. Rates are the ideal hourly maximum under dark skies.</p>
-<h2 style="margin-top:16px">Eclipses</h2><div class="scroll"><table id="eclipses"></table></div>
-<p class="note">Only eclipses that can be seen from the United States are listed. Check timeanddate.com for exact local times, and use proper solar filters for any solar eclipse.</p>
+<h2 style="margin-top:16px">Close approaches<span class="dt" data-d="day"></span></h2><div id="conj" class="note"></div>
+<p class="note">Planets, the moon and bright stars that pass within a few degrees of each other in the next five months. Moon pairings are measured from the centre of the Earth, so from your spot the gap can differ by up to about 1 degree.</p>
+<h2 style="margin-top:16px">Eclipses from your spot</h2><div id="eclv"></div>
+<p class="note">Only eclipses that can be seen from the United States are listed. Times are calculated for your pin and can be a few minutes off, so check timeanddate.com before the day. Never look at the sun without certified solar eclipse glasses.</p>
 <h2 style="margin-top:16px">Stars above the horizon<span class="dt" data-d="dt"></span></h2>
 <div class="scroll"><table id="startbl"></table></div>
 </section>
@@ -248,7 +256,7 @@ a{color:var(--ac)}
 <section id="t-exp" class="card" hidden>
 <h2>Exposure<span class="dt" data-d="dt"></span></h2>
 <p id="camuse" class="note"></p>
-<div id="xtabs" class="subtabs"><button type="button" data-x="start" aria-pressed="true">Starting exposure</button><button type="button" data-x="calc" aria-pressed="false">Change settings</button><button type="button" data-x="focus" aria-pressed="false">Focus and depth</button><button type="button" data-x="land" aria-pressed="false">Landscape guide</button><button type="button" data-x="lens" aria-pressed="false">Lenses and trails</button><button type="button" data-x="more" aria-pressed="false">Timelapse and fixes</button></div>
+<div id="xtabs" class="subtabs"><button type="button" data-x="start" aria-pressed="true">Starting exposure</button><button type="button" data-x="calc" aria-pressed="false">Change settings</button><button type="button" data-x="focus" aria-pressed="false">Focus and depth</button><button type="button" data-x="land" aria-pressed="false">Landscape guide</button><button type="button" data-x="lens" aria-pressed="false">Lenses and trails</button><button type="button" data-x="more" aria-pressed="false">Timelapse and fixes</button><button type="button" data-x="nd" aria-pressed="false">ND filters</button></div>
 <div class="xp" data-x="calc">
 <h3>Change settings, keep the same brightness</h3>
 <p class="note">Use this when you already have a good exposure and want to change one setting. Example: you have 1/125 s at f/8 and ISO 100, and want f/2.8 for a softer background. Set New aperture to f/2.8, leave Solve for on Shutter, and read the new shutter speed below.</p>
@@ -293,6 +301,17 @@ a{color:var(--ac)}
 <div class="grid"><label>Aim the camera<select id="sz"><option value="0">North (toward Polaris)</option><option value="90">East</option><option value="180">South</option><option value="270">West</option></select></label><label>Tilt up from the horizon (°)<input id="sa" type="number" value="30" min="0" max="85"></label><label>Exposure length (minutes)<input id="sm" type="number" value="30" min="1" max="600"></label></div>
 <svg id="trsvg" viewBox="0 0 300 200" style="width:100%;max-width:460px;margin-top:10px;background:#05070d;border-radius:8px" role="img" aria-label="Simulated star trails"></svg>
 <div id="tr_out" class="kv" style="margin-top:10px"></div>
+</div>
+<div class="xp" data-x="nd">
+<h3>ND filter calculator</h3>
+<p class="note">Find the new shutter speed after you add a neutral density filter, or work out which filter you need for a long exposure.</p>
+<div class="grid"><label>Shutter speed without a filter<input id="nd_b" type="text" value="1/60" inputmode="text" placeholder="1/60 or 0.5"></label><label>Filter<select id="nd_f1"></select></label><label>Second filter (stacked)<select id="nd_f2"></select></label><label>Extra stops (polarizer or variable ND)<input id="nd_x" type="number" value="0" step="0.5" min="0" max="12"></label></div>
+<div id="nd_o" class="kv" style="margin-top:10px"></div>
+<p><button id="nd_go" type="button">Start timer for this exposure</button> <span id="nd_tm" style="font-weight:700;font-size:1.2em"></span></p>
+<h3 style="margin-top:18px">Which filter do I need?</h3>
+<div class="grid"><label>Shutter speed you want<input id="nd_t" type="text" value="30" inputmode="text" placeholder="30 or 2 min"></label></div>
+<p id="nd_need" class="note"></p>
+<p class="note">Compose and focus before you attach a dark filter, then switch to manual focus. Above about 6 stops, cover the viewfinder to keep stray light out. Very dark filters can add a colour cast, so shoot RAW and set white balance by hand.</p>
 </div>
 <div class="xp" data-x="more">
 <h3>Timelapse planner</h3>
@@ -429,7 +448,7 @@ const frames=Math.floor(mins*60/(fr+2));
 $('#startools').innerHTML=cell(fx(npf,1)+' s','Longest sharp-star exposure (NPF rule)')+cell(fx(r500,1)+' s','500 rule (more forgiving)')+cell(fx(fovH,0)+'° × '+fx(fovV,0)+'°','Field of view')+cell(fx(arc,1)+'°','Sky rotation in session')+cell(fx(arc/fovH*100)+'%','Trail length vs frame width (toward the equator)')+cell(frames+' frames','Stack count at '+fr+' s plus 2 s gaps')+cell(fx(s.lat,0)+'° up','Polaris height; circular trails centre on it');
 $('#dark').innerHTML='Moonless astronomical night: <b>'+rg(ranges(t=>sp(t,s).alt<-18&&mp(t,s).alt<.133,s),s)+'</b><br>Astronomical night, any moon: '+rg(ranges(t=>sp(t,s).alt<-18,s),s);
 const rows=ST.map(st=>({n:st.n,...horiz(s.t,s.lat,s.lng,st)})).filter(x=>x.alt>0).sort((a,b)=>b.alt-a.alt);
-try{tonightUI(s)}catch(e){}$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
+try{tonightUI(s)}catch(e){}try{conjUI(s)}catch(e){}try{wlUI()}catch(e){}$('#startbl').innerHTML='<tr><th>Object</th><th>Height</th><th>Bearing</th></tr>'+(rows.length?rows.map(x=>`<tr><td>${x.n}</td><td>${fx(x.alt)}°</td><td>${brg(x.az)}</td></tr>`).join(''):'<tr><td colspan="3">Nothing listed is up at this time.</td></tr>');
 
 const ev0=+$('#ev').value+(+$('#ec').value||0),nd=+$('#nd').value,iso=+$('#iso').value,t=N*N*Math.pow(2,nd)/(Math.pow(2,ev0)*iso/100);
 const sh=t=>t>=1?(t>=10?Math.round(t):t.toFixed(1))+' s':'1/'+Math.round(1/t)+' s';
@@ -700,7 +719,7 @@ const MET=[['Quadrantids',1,4,80,15.33,49.7],['Lyrids',4,22,18,18.07,34],['Eta A
 ECL=[['2027-02-20','Penumbral lunar','Subtle; partly visible from North America in the evening'],['2027-08-17','Penumbral lunar','Visible across North America, about 1:22 to 5:06 AM EDT'],['2028-01-12','Partial lunar','Visible from the Americas, around 11 PM EST on Jan 11'],['2029-01-14','Partial solar','Deep partial eclipse over nearly the whole contiguous US'],['2029-06-26','Total lunar','Visible from eastern North America, the evening of Jun 25 into Jun 26'],['2029-12-20','Total lunar','Visible from eastern North America, late afternoon into evening']];
 function meteorsTab(s){const[y]=$('#date').value.split('-').map(Number),rows=[];for(let k=0;k<2;k++)MET.forEach(([n,mm,dd,z,ra,de])=>{const t=l2u(y+k,mm,dd,2,0,s.tz);if(t>=s.t-864e5)rows.push({t,n,z,ra,de})});rows.sort((a,b)=>a.t-b.t);
 $('#meteors').innerHTML='<tr><th>Shower</th><th>Peak</th><th>Rate</th><th>Moon at peak</th><th>Radiant at 2 AM</th></tr>'+rows.slice(0,6).map(r=>{const f=moonIll(r.t).f,p=horiz(r.t,s.lat,s.lng,{ra:r.ra*15*R,dec:r.de*R});return `<tr><td>${r.n}</td><td>${dateS(r.t,s.tz)}</td><td>${r.z}/h</td><td>${fx(f*100)}% lit, ${f<.25?'dark sky':f<.6?'some moonlight':'bright moon'}</td><td>${p.alt>0?fx(p.alt)+'° high':'below horizon'}</td></tr>`}).join('');
-const dd=$('#date').value;$('#eclipses').innerHTML='<tr><th>Date</th><th>Type</th><th>From the US</th></tr>'+ECL.filter(e=>e[0]>=dd).slice(0,5).map(e=>`<tr><td>${dateS(Date.parse(e[0]+'T12:00:00Z'),'UTC')}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join('')}
+try{eclUI(s)}catch(e){}}
 function mwTab(s){const core=(t,q)=>horiz(t,q.lat,q.lng,ST[0]).alt,dark=t=>sp(t,s).alt<-18,a=ranges(t=>dark(t)&&core(t,s)>10,s,6e5),b=ranges(t=>dark(t)&&mp(t,s).alt<.133&&core(t,s)>10,s,6e5);let pk=-99;for(let t=s.t0;t<s.t1;t+=9e5)if(dark(t))pk=Math.max(pk,core(t,s));
 $('#mwday').innerHTML='Core above 10° in a dark sky: <b>'+rg(a,s)+'</b><br>Same, with the moon down: <b>'+rg(b,s)+'</b><br>Highest the core gets in the dark: '+(pk>-90?fx(pk)+'°':'not in a dark sky today')+'<br>Hours per night with the core above 10° in a moonless dark sky, by month (average of the 5th, 15th and 25th):';
 const yr=+$('#date').value.slice(0,4),key=s.lat.toFixed(1)+'|'+s.lng.toFixed(1)+'|'+yr+s.tz;if(MWC.k!==key){const rows=[];for(let mo=1;mo<=12;mo++){let h=0;[5,15,25].forEach(dd=>{const t0=l2u(yr,mo,dd,0,0,s.tz),s2={lat:s.lat,lng:s.lng,tz:s.tz,t0,t1:t0+864e5};h+=ranges(t=>sp(t,s2).alt<-18&&mp(t,s2).alt<.133&&core(t,s2)>10,s2,9e5).reduce((q,r)=>q+(r[1]-r[0])/36e5,0)});rows.push(h/3)}MWC={k:key,rows}}
@@ -747,8 +766,8 @@ if(b.dataset.pd){PLANS=PLANS.filter(x=>x.id!==id);LS.set('fl-plans',PLANS);plans
 $('#plist').onchange=e=>{const c=e.target.dataset.pc;if(!c)return;const[id,i]=c.split('|'),p=PLANS.find(x=>x.id===id);if(!p)return;const n=+i,dn=Array.isArray(p.done)?p.done:[];p.done=e.target.checked?[...new Set([...dn,n])]:dn.filter(x=>x!==n);LS.set('fl-plans',PLANS);e.target.closest('details').querySelector('summary').textContent='Checklist ('+p.done.length+'/'+CHK.length+')'};
 $('#lsh').innerHTML=SH3.map(v=>`<option value="${v}"${v==='1/125'?' selected':''}>${v.includes('/')?v:v+' s'}</option>`).join('');
 $('#lbtn').onclick=()=>{const s=S(),mi=moonIll(s.t);LOG.unshift({id:uid(),subject:($('#ls').value.trim()||'Untitled shot').slice(0,80),lat:s.lat,lng:s.lng,tz:s.tz,t:s.t,place:placeName(s),iso:+$('#iso').value,ap:+$('#ap').value,sh:$('#lsh').selectedOptions[0].text,fl:+$('#fl').value,rating:+$('#lr').value,notes:$('#ln').value.slice(0,500),moon:phName(mi.ph),lit:Math.round(mi.f*100),light:LP[lightName(sp(s.t,s).alt)]});LS.set('fl-log',LOG);$('#ls').value='';$('#ln').value='';$('#lmsg').textContent='Added to your log.';logUI()};
-function logUI(){const t=$('#llist');t.innerHTML=LOG.length?'<tr><th>Shot</th><th>Settings</th><th></th></tr>'+LOG.map(e=>`<tr><td><b>${esc(e.subject)}</b><br><span class="note">${dateS(e.t,e.tz)}, ${timeS(e.t,e.tz)}<br>${esc(e.place)}<br>${'★'.repeat(Math.max(0,Math.min(5,e.rating||0)))} ${esc(e.moon)} ${e.lit}%</span></td><td>${e.fl} mm<br>f/${e.ap}<br>${esc(e.sh)}<br>ISO ${e.iso}</td><td><button class="sec" data-lc="${e.id}">Caption</button><br><button class="sec" data-ld="${e.id}" style="margin-top:6px">Delete</button></td></tr>`).join(''):'<tr><td>No shots logged yet.</td></tr>';capOpts()}
-$('#llist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){LOG=LOG.filter(x=>x.id!==b.dataset.ld);LS.set('fl-log',LOG);logUI()}else if(b.dataset.lc){$('#cs').value=b.dataset.lc;capOut();document.querySelector('#lgtabs button[data-l=cap]').click()}};
+function logUI(){const t=$('#llist');setTimeout(mediaUI,0);t.innerHTML=LOG.length?'<tr><th>Shot</th><th>Settings</th><th></th></tr>'+LOG.map(e=>`<tr><td><b>${esc(e.subject)}</b><br><span class="note">${dateS(e.t,e.tz)}, ${timeS(e.t,e.tz)}<br>${esc(e.place)}<br>${'★'.repeat(Math.max(0,Math.min(5,e.rating||0)))} ${esc(e.moon)} ${e.lit}%</span><div class="lmed" data-lm="${e.id}"></div></td><td>${e.fl} mm<br>f/${e.ap}<br>${esc(e.sh)}<br>ISO ${e.iso}</td><td><button class="sec" data-lc="${e.id}">Caption</button><br><button class="sec" data-lph="${e.id}" style="margin-top:6px">Photo</button><br><button class="sec" data-lvo="${e.id}" style="margin-top:6px">Voice note</button><br><button class="sec" data-ld="${e.id}" style="margin-top:6px">Delete</button></td></tr>`).join(''):'<tr><td>No shots logged yet.</td></tr>';capOpts()}
+$('#llist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){IDBM.delLog(b.dataset.ld).catch(()=>{});LOG=LOG.filter(x=>x.id!==b.dataset.ld);LS.set('fl-log',LOG);logUI()}else if(b.dataset.lc){$('#cs').value=b.dataset.lc;capOut();document.querySelector('#lgtabs button[data-l=cap]').click()}};
 $('#lcsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl([['date','time','place','subject','iso','aperture','shutter','focal_mm','rating','moon','lit_percent','light','lat','lng','notes'].join(',')].concat(LOG.map(e=>[dateS(e.t,e.tz),timeS(e.t,e.tz),e.place,e.subject,e.iso,e.ap,e.sh,e.fl,e.rating,e.moon,e.lit,e.light,e.lat,e.lng,e.notes].map(q).join(','))).join('\r\n'),'text/csv','fieldlight-shot-log.csv')};
 const gp=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 function applyPrefs(p){let k=0;try{if(p.unit==='imp'||p.unit==='met'){UNIT=p.unit;$('#unt').value=UNIT;localStorage.setItem('fl-unit',UNIT);k++}
@@ -1042,6 +1061,101 @@ const up=r=>r.f==null?'Stays low':fmt(r.f,s.tz)+' to '+fmt(r.l,s.tz);
 el.innerHTML='<p>Sunset <b>'+(ssT?fmt(ssT.t,s.tz):'none')+'</b>. '+(d18.length?'Fully dark sky':'Dark sky')+' from <b>'+fmt(fd[0],s.tz)+'</b> to <b>'+fmt(fd[fd.length-1]+st,s.tz)+'</b>. Sunrise <b>'+(srT?fmt(srT.t,s.tz):'none')+'</b>.</p><p>Moon <b>'+Math.round(mi.f*100)+'% lit</b>, '+phName(mi.ph).toLowerCase()+'. '+(moonFree.length?'Moon-free dark sky: <b>'+fmt(fm,s.tz)+' to '+fmt(lm+st,s.tz)+'</b>.':'The moon is up all night, so faint objects will look washed out.')+'</p>'+
 '<div class="scroll"><table><tr><th>Object</th><th>Best view</th><th>Above 10°</th><th></th></tr>'+pick.map(r=>`<tr><td><b>${esc(r.o.n)}</b><br><span class="note">${lab[kindOf(r.o)]}${/Uranus|Neptune/.test(r.o.n)?' (needs a telescope)':''}</span></td><td>${fmt(r.best.t,s.tz)}<br>${fx(r.best.alt,0)}° up, ${brg(r.best.az)}</td><td>${r.o.id==='moon'&&r.best.alt<=0?'Not up tonight':up(r)}</td><td><button class="sec" data-wfind="${r.o.id}" type="button">Find</button></td></tr>`).join('')+'</table></div>'}
 $('#tonight').onclick=e=>{const b=e.target.closest('button[data-wfind]');if(!b)return;document.querySelector('#tabs [data-t=ar]').click();$('#arfind').value=b.dataset.wfind;window.scrollTo({top:0,behavior:'smooth'})};
+
+/* ND filters */
+const NDF=[['None',0],['ND2 (0.3): 1 stop',1],['ND4 (0.6): 2 stops',2],['ND8 (0.9): 3 stops',3],['ND16 (1.2): 4 stops',4],['ND32 (1.5): 5 stops',5],['ND64 (1.8): 6 stops',6],['ND128 (2.1): 7 stops',7],['ND256 (2.4): 8 stops',8],['ND500 (2.7): 9 stops',9],['ND1000 (3.0): 10 stops',10],['ND2000 (3.3): 11 stops',11],['ND4000 (3.6): 12 stops',12],['ND8000 (3.9): 13 stops',13],['ND64000 (4.8): 16 stops',16]];
+$('#nd_f1').innerHTML=NDF.map(f=>`<option value="${f[1]}">${f[0]}</option>`).join('');$('#nd_f2').innerHTML=$('#nd_f1').innerHTML;$('#nd_f1').value='10';
+const parseSh=v=>{v=String(v).trim().toLowerCase().replace(/[”"]/g,'');let m=v.match(/^([\d.]+)\s*(?:min|m)\b\s*(?:([\d.]+)\s*s?)?$/);if(m)return(+m[1])*60+(+(m[2]||0));v=v.replace(/\s*s(ec(onds?)?)?$/,'');if(v.includes('/')){const[a,b]=v.split('/').map(Number);return b?a/b:NaN}const n=parseFloat(v);return n>0?n:NaN};
+const fmtSh=t=>t<.25?'1/'+Math.round(1/t)+' s':t<10?(Math.round(t*10)/10)+' s':t<60?Math.round(t)+' s':Math.floor(t/60)+' min'+(Math.round(t%60)?' '+Math.round(t%60)+' s':'');
+let NDT=null,NDV=0;
+function ndRender(){const b=parseSh($('#nd_b').value),st=+$('#nd_f1').value+(+$('#nd_f2').value)+(+$('#nd_x').value||0),o=$('#nd_o');
+if(!isFinite(b)){o.innerHTML='<div class="note">Enter a shutter speed such as 1/60 or 0.5.</div>';NDV=0}else{const t=b*Math.pow(2,st);NDV=t;
+o.innerHTML=`<div><b>New shutter speed</b><br>${fmtSh(t)}</div><div><b>Light removed</b><br>${fx(st,1)} stops (ND${Math.round(Math.pow(2,st))})</div><div><b>From</b><br>${fmtSh(b)}</div>`+(t>30?'<div style="grid-column:1/-1" class="note">Most cameras stop at 30 s. Use Bulb mode with a remote or the timer below.</div>':'')}
+const tg=parseSh($('#nd_t').value);if(!isFinite(b)||!isFinite(tg)){$('#nd_need').textContent='Enter both shutter speeds.';return}
+const need=Math.log2(tg/b);if(need<=0){$('#nd_need').innerHTML='Your target <b>'+fmtSh(tg)+'</b> is already as slow as or slower than the metered <b>'+fmtSh(b)+'</b>. No filter needed.';return}
+let bs=null;NDF.forEach(a=>NDF.forEach(c=>{if(a[1]>c[1])return;const sum=a[1]+c[1],e=Math.abs(sum-need)+(a[1]&&c[1]?.01:0);if(!bs||e<bs.e)bs={e,a,c,sum}}));
+const nm=f=>f[1]?f[0].split(' ')[0]:'',combo=[nm(bs.a),nm(bs.c)].filter(Boolean).join(' + ');
+$('#nd_need').innerHTML='You need about <b>'+fx(need,1)+' stops</b> to go from '+fmtSh(b)+' to '+fmtSh(tg)+'. Closest filters: <b>'+combo+'</b> ('+bs.sum+' stops), which gives <b>'+fmtSh(b*Math.pow(2,bs.sum))+'</b>.'}
+['nd_b','nd_f1','nd_f2','nd_x','nd_t'].forEach(id=>$('#'+id).addEventListener('input',ndRender));ndRender();
+$('#nd_go').onclick=()=>{if(NDT){clearInterval(NDT);NDT=null;$('#nd_go').textContent='Start timer for this exposure';$('#nd_tm').textContent='';return}if(!(NDV>0))return;let end=Date.now()+NDV*1000;$('#nd_go').textContent='Stop timer';
+const tick=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));$('#nd_tm').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(r<=0){clearInterval(NDT);NDT=null;$('#nd_go').textContent='Start timer for this exposure';$('#nd_tm').textContent='Done';try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}};tick();NDT=setInterval(tick,250)};
+
+/* Close approaches */
+let CJK='';
+function conjUI(s){const el=$('#conj');if(!el)return;const key=s.t0+'|'+s.lat.toFixed(2)+'|'+s.lng.toFixed(2)+'|'+s.tz;if(key===CJK)return;CJK=key;
+const sepRD=(a,b)=>Math.acos(Math.max(-1,Math.min(1,Math.sin(a.dec)*Math.sin(b.dec)+Math.cos(a.dec)*Math.cos(b.dec)*Math.cos(a.ra-b.ra))))/R,
+PL=['Mercury','Venus','Mars','Jupiter','Saturn'],STN=['s:Regulus','s:Spica','s:Antares','s:Aldebaran'].map(id=>SKYOBJ.find(o=>o.id===id)),
+E=[{n:'Moon',k:'moon',g:t=>moonC(toDays(t))}].concat(PL.map(n=>({n,k:'planet',g:t=>planetEq(n,t)})),STN.map(o=>({n:o.n,k:'star',g:t=>precEq(o.ra,o.dec,toDays(t)/36525)}))),
+pairs=[];for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.k==='star'&&b.k==='star')continue;pairs.push([a,b,a.k==='moon'||b.k==='moon'?4:3])}
+const step=108e5,N=Math.round(150*DAY/step),T=[];for(let i=0;i<=N;i++)T.push(s.t0+i*step);const P=E.map(e=>T.map(t=>e.g(t))),out=[];
+pairs.forEach(([a,b,thr])=>{const ia=E.indexOf(a),ib=E.indexOf(b),d=T.map((t,i)=>sepRD(P[ia][i],P[ib][i]));for(let i=1;i<N;i++){if(!(d[i]<=d[i-1]&&d[i]<d[i+1]&&d[i]<thr))continue;
+let bt=T[i],bd=d[i];for(let t=T[i]-step;t<=T[i]+step;t+=6e5){const x=sepRD(a.g(t),b.g(t));if(x<bd){bd=x;bt=t}}
+const sn=sunC(toDays(bt));if(sepRD(a.g(bt),sn)<12||sepRD(b.g(bt),sn)<12)continue;
+let bv=null;for(let t=bt-432e5;t<=bt+432e5;t+=9e5){if(sp(t,s).alt>-4)continue;const pa=horiz(t,s.lat,s.lng,a.g(t)),pb=horiz(t,s.lat,s.lng,b.g(t)),m=Math.min(pa.alt,pb.alt);if(m>5&&(!bv||m>bv.m))bv={t,m,az:(pa.az+pb.az)/2}}
+out.push({a,b,t:bt,d:bd,bv})}});
+out.sort((x,y)=>x.t-y.t);const vis=out.filter(o=>o.bv),hid=out.length-vis.length;
+el.innerHTML=vis.length?'<div class="scroll"><table><tr><th>Pair</th><th>Closest</th><th>Best view from here</th></tr>'+vis.slice(0,12).map(o=>`<tr><td><b>${esc(o.a.n)} and ${esc(o.b.n)}</b></td><td>${dateS(o.t,s.tz)}<br>${o.d<1?fx(o.d*60,0)+' arcmin':fx(o.d,1)+'°'} apart</td><td>${dateS(o.bv.t,s.tz)}, ${fmt(o.bv.t,s.tz)}<br>${fx(o.bv.m,0)}° up, ${brg(o.bv.az)}</td></tr>`).join('')+'</table></div>'+(hid>0?'<p class="note">'+hid+' more pass close together but are in daylight or below the horizon from here.</p>':''):'<p>No close pairings are visible from here in the next five months.</p>';}
+
+/* Eclipses from your spot */
+const ECLC={};let ECLK='';
+function lunarGlobal(seed){const k='L'+seed;if(ECLC[k])return ECLC[k];const t0=Date.parse(seed+'T00:00:00Z')-3*36e5,N=1800,D=[],RP=[],RU=[],SM=[];
+for(let i=0;i<=N;i++){const t=t0+i*6e4,d=toDays(t),sn=sunC(d),mn=moonC(d),a=Math.sin(mn.dec)*Math.sin(-sn.dec)+Math.cos(mn.dec)*Math.cos(-sn.dec)*Math.cos(mn.ra-(sn.ra+Math.PI)),pm=Math.asin(6378.14/mn.dist)/R,sm=Math.asin(1737.4/mn.dist)/R;D.push(Math.acos(Math.max(-1,Math.min(1,a)))/R);RP.push(1.02*(pm+.00244+.2666));RU.push(1.02*(pm+.00244-.2666));SM.push(sm)}
+let mi=0;D.forEach((v,i)=>{if(v<D[mi])mi=i});
+const fl=f=>{let a=null,b=null;for(let i=1;i<=N;i++){const x=f(i-1),y=f(i);if(x>0&&y<=0&&a==null)a=t0+(i-1+x/(x-y))*6e4;if(x<=0&&y>0)b=t0+(i-1+x/(x-y))*6e4}return[a,b]};
+return ECLC[k]={tmax:t0+mi*6e4,magU:(RU[mi]+SM[mi]-D[mi])/(2*SM[mi]),magP:(RP[mi]+SM[mi]-D[mi])/(2*SM[mi]),P:fl(i=>D[i]-(RP[i]+SM[i])),U:fl(i=>D[i]-(RU[i]+SM[i])),T:fl(i=>D[i]-(RU[i]-SM[i]))}}
+function solarLocal(seed,s){const t0=Date.parse(seed+'T00:00:00Z')-3*36e5,N=1800;let best=null,c1=null,c4=null;const sa=(a1,l1,a2,l2)=>Math.acos(Math.max(-1,Math.min(1,Math.sin(l1*R)*Math.sin(l2*R)+Math.cos(l1*R)*Math.cos(l2*R)*Math.cos((a1-a2)*R))))/R;
+for(let i=0;i<=N;i++){const t=t0+i*6e4,d=toDays(t),sn=sunC(d),mn=moonC(d),pm=Math.asin(6378.14/mn.dist)/R,sm=Math.asin(1737.4/mn.dist)/R,ss=.2666,a=horiz(t,s.lat,s.lng,sn),b=horiz(t,s.lat,s.lng,mn),bl=b.alt-pm*Math.cos(b.alt*R),x=sa(a.az,a.alt,b.az,bl);
+if(a.alt>-.83&&x<ss+sm){if(c1==null)c1=t;c4=t;if(!best||x<best.x)best={t,x,sm,ss,alt:a.alt,az:a.az}}}
+if(!best)return null;const{x:dd,sm:r,ss:Rr}=best;let ob;if(dd>=Rr+r)ob=0;else if(dd<=Math.abs(Rr-r))ob=r<Rr?r*r/(Rr*Rr):1;else{const A=r*r*Math.acos((dd*dd+r*r-Rr*Rr)/(2*dd*r))+Rr*Rr*Math.acos((dd*dd+Rr*Rr-r*r)/(2*dd*Rr))-.5*Math.sqrt((-dd+r+Rr)*(dd+r-Rr)*(dd-r+Rr)*(dd+r+Rr));ob=A/(Math.PI*Rr*Rr)}
+return{c1,c4,tmax:best.t,alt:best.alt,az:best.az,mag:(Rr+r-dd)/(2*Rr),ob:Math.min(1,ob)}}
+function eclUI(s){const el=$('#eclv');if(!el)return;const dd=$('#date').value,key=dd+'|'+s.lat.toFixed(2)+'|'+s.lng.toFixed(2)+'|'+s.tz;if(key===ECLK)return;ECLK=key;const rows=[];
+ECL.filter(e=>e[0]>=dd).slice(0,5).forEach(e=>{let body='',tm=null;const solar=/solar/i.test(e[1]);
+if(!solar){const g=lunarGlobal(e[0]),ev=[['Penumbral shading begins',g.P[0]],['Partial eclipse begins',g.U[0]],['Total eclipse begins',g.T[0]],['Greatest eclipse',g.tmax],['Total eclipse ends',g.T[1]],['Partial eclipse ends',g.U[1]],['Penumbral shading ends',g.P[1]]].filter(x=>x[1]!=null),up=ev.map(x=>({n:x[0],t:x[1],p:mp(x[1],s)})),mx=mp(g.tmax,s),anyUp=up.some(x=>x.p.alt>0);tm=g.tmax;
+const kind=g.magU>=1?'Total':g.magU>0?'Partial':'Penumbral',status=mx.alt>0?'<b>Visible from here.</b>':anyUp?'<b>Partly visible.</b> The moon is below the horizon at greatest eclipse.':'<b>Not visible from here.</b> The moon is below the horizon the whole time.';
+body=status+' '+kind+(g.magU>=1?', the whole moon is inside the dark shadow for about '+fx((g.T[1]-g.T[0])/6e4,0)+' minutes.':g.magU>0?', about '+fx(g.magU*100,0)+'% of the moon’s width is in the dark shadow at the most.':', only a faint dimming at the moon’s edge.')+'<br>'+up.map(x=>`${x.n}: ${fmt(x.t,s.tz)}${x.p.alt>0?' ('+fx(x.p.alt,0)+'° up, '+brg(x.p.az)+')':' (below horizon)'}`).join('<br>')}
+else{const r=solarLocal(e[0],s);if(!r)body='<b>Not visible from here.</b> The sun is not eclipsed, or is below the horizon, at your pin.';else{tm=r.tmax;body='<b>Partial eclipse from here.</b> '+fx(r.mag*100,0)+'% of the sun’s width covered, about '+fx(r.ob*100,0)+'% of its area, at the most.<br>Begins ~'+fmt(r.c1,s.tz)+', greatest '+fmt(r.tmax,s.tz)+' ('+fx(r.alt,0)+'° up, '+brg(r.az)+'), ends ~'+fmt(r.c4,s.tz)+'.<br><span class="note">Use certified solar eclipse glasses for every minute of it.</span>'}}
+rows.push(`<tr><td><b>${dateS(Date.parse(e[0]+'T12:00:00Z'),'UTC')}</b><br>${e[1]}${tm?'<br><button class="sec" data-eclt="'+Math.round(tm)+'" type="button" style="margin-top:6px">Set planner to greatest eclipse</button>':''}</td><td>${body}<br><span class="note">${esc(e[2])}</span></td></tr>`)});
+el.innerHTML=rows.length?'<div class="scroll"><table><tr><th>Eclipse</th><th>From your spot</th></tr>'+rows.join('')+'</table></div>':'<p>No eclipses are listed after this date.</p>'}
+$('#eclv').onclick=e=>{const b=e.target.closest('button[data-eclt]');if(!b)return;const t=+b.dataset.eclt,tz=S().tz;$('#date').value=ymdz(t,tz);$('#time').value=hmz(t,tz);document.dispatchEvent(new Event('input'));window.scrollTo({top:0,behavior:'smooth'})};
+
+/* Photos and voice notes */
+const IDBM={db:null,open(){if(!this.db)this.db=new Promise((res,rej)=>{try{const q=indexedDB.open('lightsky',1);q.onupgradeneeded=()=>{q.result.createObjectStore('media',{keyPath:'key'})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});return this.db},
+tx(m,fn){return this.open().then(d=>new Promise((res,rej)=>{const t=d.transaction('media',m),st=t.objectStore('media');let out;fn(st,v=>out=v);t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)}))},
+put(r){return this.tx('readwrite',st=>st.put(r))},del(k){return this.tx('readwrite',st=>st.delete(k))},all(){return this.tx('readonly',(st,o)=>{const q=st.getAll();q.onsuccess=()=>o(q.result)})},
+async delLog(id){const a=await this.all();await Promise.all(a.filter(r=>r.log===id).map(r=>this.del(r.key)))}};
+let MURL=[],LPH=null,REC=null;
+async function mediaUI(){MURL.forEach(u=>URL.revokeObjectURL(u));MURL=[];let a=[];try{a=await IDBM.all()||[]}catch(e){return}
+document.querySelectorAll('.lmed').forEach(el=>{const id=el.dataset.lm;el.innerHTML=a.filter(r=>r.log===id).sort((x,y)=>x.at-y.at).map(r=>{const u=URL.createObjectURL(r.blob);MURL.push(u);return r.kind==='photo'?`<div class="lm"><img src="${u}" alt="Photo for this shot" style="max-width:100%;border-radius:6px;margin-top:6px"><br><button class="sec" data-lmd="${r.key}" type="button">Remove photo</button></div>`:`<div class="lm"><audio controls src="${u}" style="max-width:100%;margin-top:6px"></audio><br><button class="sec" data-lmd="${r.key}" type="button">Remove note</button></div>`}).join('')})}
+$('#lphoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!LPH)return;try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));await IDBM.put({key:uid(),log:LPH,kind:'photo',at:Date.now(),blob});$('#lmsg').textContent='Photo added to this shot.';mediaUI()}catch(x){$('#lmsg').textContent='Couldn’t add that photo.'}};
+async function voiceToggle(id){if(REC){REC.mr.stop();return}
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[];REC={mr,id};mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(REC&&REC.to);const lid=REC.id,blob=new Blob(ch,{type:mr.mimeType||'audio/webm'});REC=null;try{await IDBM.put({key:uid(),log:lid,kind:'audio',at:Date.now(),blob});$('#lmsg').textContent='Voice note saved.'}catch(e){$('#lmsg').textContent='Couldn’t save the voice note.'}logUI()};
+mr.start();REC.to=setTimeout(()=>{if(mr.state==='recording')mr.stop()},18e4);const bt=document.querySelector(`[data-lvo="${id}"]`);if(bt)bt.textContent='Stop recording';$('#lmsg').textContent='Recording. Tap the button again to stop (3 minutes at most).'}
+catch(e){REC=null;$('#lmsg').textContent='The microphone is blocked or unavailable. Allow microphone access for this site and try again.'}}
+$('#llist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lph){LPH=b.dataset.lph;$('#lphoto').click()}else if(b.dataset.lvo)voiceToggle(b.dataset.lvo);else if(b.dataset.lmd){try{await IDBM.del(b.dataset.lmd)}catch(x){}mediaUI()}});
+
+/* Watch list */
+const wlKey=p=>p[1].toFixed(3)+','+p[2].toFixed(3);let WLH='';
+function wlSpots(){const s=S(),o=[['Current pin',s.lat,s.lng]];FAV.forEach(p=>o.push([p[0],p[1],p[2]]));PLANS.forEach(p=>{if(isFinite(p.lat)&&isFinite(p.lng))o.push([p.place||p.name,p.lat,p.lng])});const u=[];o.forEach(p=>{if(!u.some(q=>Math.abs(q[1]-p[1])<.002&&Math.abs(q[2]-p[2])<.002))u.push(p)});return u.slice(0,24)}
+function wlSel(){let a=null;try{a=JSON.parse(localStorage.getItem('fl-watch')||'null')}catch(e){}return Array.isArray(a)?a:null}
+function wlUI(){const el=$('#wlsel');if(!el)return;const sp=wlSpots(),sel=wlSel()||sp.slice(0,4).map(wlKey),h=sp.map(p=>`<label class="ck"><input type="checkbox" class="wlc" value="${wlKey(p)}"${sel.includes(wlKey(p))?' checked':''}>${esc(p[0])}</label>`).join('')+(sp.length<2?'<span class="note">Save favorites on the Map tab to add more spots here.</span>':'');if(h!==WLH){WLH=h;el.innerHTML=h}}
+$('#wlsel').addEventListener('change',()=>{try{localStorage.setItem('fl-watch',JSON.stringify([...document.querySelectorAll('.wlc:checked')].map(x=>x.value)))}catch(e){}});
+const wlLab=v=>v>=75?'Great':v>=55?'Good':v>=35?'Fair':'Poor',wlCol=v=>v>=75?'#1f7a4d':v>=55?'#0b7a75':v>=35?'#a8650a':'#6b7280',cl=v=>Math.max(0,Math.min(100,v));
+function wlColor(lo,mi,hi,pp){const x=Math.max(mi,hi),c=x<=0?35:x<40?35+x/40*65:x<=75?100:100-(x-75)*2.4,lp=lo<=20?0:lo<=60?(lo-20)*.9:36+(lo-60)*.9;return cl(Math.round(c-lp-Math.max(0,pp-20)*.5))}
+const chip=(v,sm)=>`<span style="display:inline-block;min-width:30px;text-align:center;padding:1px 7px;border-radius:10px;background:${wlCol(v)};color:#fff;font-weight:700">${v}</span> ${wlLab(v)}<br><span class="note">${sm}</span>`;
+$('#wlgo').onclick=async()=>{const msg=$('#wlmsg'),res=$('#wlres'),all=wlSpots(),keys=[...document.querySelectorAll('.wlc:checked')].map(x=>x.value),sp=all.filter(p=>keys.includes(wlKey(p))).slice(0,8);
+if(!sp.length){msg.textContent='Tick at least one spot first.';return}msg.textContent='Checking the forecast…';res.innerHTML='';
+try{const u='https://api.open-meteo.com/v1/forecast?latitude='+sp.map(p=>p[1].toFixed(4)).join(',')+'&longitude='+sp.map(p=>p[2].toFixed(4)).join(',')+'&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&daily=sunrise,sunset&forecast_days=6&timezone=auto',r=await fetch(u);if(!r.ok)throw new Error(r.status);let j=await r.json();if(!Array.isArray(j))j=[j];
+const best=[],html=sp.map((p,k)=>{const w=j[k];if(!w||!w.hourly)return'';const H=w.hourly,tz=w.timezone||'America/New_York',ix=new Map(H.time.map((t,i)=>[t,i])),pad=n=>String(n).padStart(2,'0'),at=(ds,hh)=>{if(hh>=24)return null;return ix.get(ds+'T'+pad(hh)+':00')},rows=[];
+const ev=(ev0,ds)=>{if(!ev0)return null;const[hh,mm]=ev0.split('T')[1].split(':').map(Number),i=at(ds,mm>=30?hh+1:hh);if(i==null)return null;const[y,m,d]=ds.split('-').map(Number),t=l2u(y,m,d,hh,mm,tz);if(t<Date.now()-36e5)return null;return{i,t}};
+w.daily.time.forEach((ds,di)=>{const a=ev(w.daily.sunrise[di],ds),b=ev(w.daily.sunset[di],ds),ni=at(ds,22),[y,m,d]=ds.split('-').map(Number),nt=l2u(y,m,d,22,0,tz);
+const cell=(e,nm)=>{if(!e)return'<span class="note">past</span>';const v=wlColor(H.cloud_cover_low[e.i],H.cloud_cover_mid[e.i],H.cloud_cover_high[e.i],H.precipitation_probability[e.i]||0);best.push({v,txt:dateS(e.t,tz)+' '+nm+' at '+p[0]});return chip(v,'high '+H.cloud_cover_high[e.i]+'% · mid '+H.cloud_cover_mid[e.i]+'% · low '+H.cloud_cover_low[e.i]+'%')};
+let nc='<span class="note">n/a</span>';if(ni!=null&&nt>Date.now()){const mf=moonIll(nt).f,mup=mp(nt,{lat:p[1],lng:p[2]}).alt>0,cc=H.cloud_cover[ni],v=cl(Math.round(100-cc-Math.max(0,(H.precipitation_probability[ni]||0)-30)*.5-(mup?mf*40:0)));best.push({v:v-8,txt:dateS(nt,tz)+' night sky at '+p[0],raw:v});nc=chip(v,'clouds '+cc+'% · moon '+(mup?Math.round(mf*100)+'% lit, up':'down'))}
+rows.push(`<tr><td><b>${dateS(Date.parse(ds+'T12:00:00Z'),'UTC')}</b></td><td>${cell(a,'sunrise')}</td><td>${cell(b,'sunset')}</td><td>${nc}</td></tr>`)});
+return `<h3 style="margin-top:14px">${esc(p[0])}</h3><div class="scroll"><table><tr><th>Day</th><th>Sunrise</th><th>Sunset</th><th>Night sky</th></tr>${rows.join('')}</table></div>`}).join('');
+const top=best.sort((x,y)=>y.v-x.v).slice(0,3).map(x=>'<li>'+esc(x.txt)+' <b>('+(x.raw!=null?x.raw:x.v)+')</b></li>').join('');
+res.innerHTML=(top?'<p><b>Best chances:</b></p><ul>'+top+'</ul>':'')+html;msg.textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Forecast by Open-Meteo.'}
+catch(e){msg.textContent='Couldn’t reach the forecast service. Check your connection and try again.'}};
 let SKC={k:'',v:[]};
 function skyAt(t,s){const k=Math.round(t/6e4)+'|'+s.lat.toFixed(2)+s.lng.toFixed(2);if(SKC.k!==k){SKC={k,v:SKYOBJ.map(o=>{const p=skyPos(o,t,s);return{o,az:p.az,alt:p.alt}})}}return SKC.v}
 function riseText(o,t,s){const f=q=>skyPos(o,q,s).alt,r=cross(f,o.id==='sun'?-.833:o.id==='moon'?.133:-.5667,t,t+864e5,6e5);const up=r.find(x=>x.up),dn=r.find(x=>!x.up);return up?'rises '+fmt(up.t,s.tz):dn?'sets '+fmt(dn.t,s.tz):'is not up in the next day'}
