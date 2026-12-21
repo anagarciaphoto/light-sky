@@ -582,19 +582,33 @@ async function find(){const q=$('#addr').value.trim(),msg=$('#geomsg');if(!q)ret
 if(p){setLoc(p[0],p[1]);msg.textContent='Moved to those coordinates.';return}
 const li=localMatch(q);if(li!=null){const sp_=ALL()[li],ab=sp_[3]==='My favorites'?null:stOf(sp_);if(ab&&ab!==$('#st').value)setState(ab,1);setLoc(sp_[1],sp_[2]);$('#preset').value=li;if(sp_[4])$('#lt').value=sp_[4];msg.textContent='Found '+sp_[0]+' in the spot list.';render();return}
 msg.textContent='Searching…';$('#fres').innerHTML='';
-try{const R0=await placeSearch(q);if(R0.length){pickPlace(R0[0],R0.length>1);if(R0.length>1){FRES=R0.slice(0,6);$('#fres').innerHTML='<span class="note" style="width:100%;margin:0">Other matches:</span>'+FRES.slice(1).map((r,i)=>'<button class="sec" type="button" data-fr="'+(i+1)+'">'+esc(r.n+(r.ct?', '+r.ct:'')+(r.st?', '+(ABV[r.st]||r.st):''))+'</button>').join('')}return}}catch(e){}
+try{const R0=await placeSearch(q);if(R0.length){pickPlace(R0[0],R0.length>1);if(R0.length>1){FRES=R0.slice(0,8);$('#fres').innerHTML='<span class="note" style="width:100%;margin:0">Other matches:</span>'+FRES.slice(1).map((r,i)=>'<button class="sec" type="button" data-fr="'+(i+1)+'">'+esc(r.n+(r.ad?' – '+r.ad:'')+(r.ct?', '+r.ct:'')+(r.st?', '+(ABV[r.st]||r.st):''))+'</button>').join('')}return}}catch(e){}
 msg.textContent='Looking up…';
 try{const ai=window.claude&&await claude.use('sample');if(!ai){msg.textContent='Address lookup isn’t available right now. Paste coordinates or a Google Maps link instead.';return}
 const r=await ai.json('Give the latitude and longitude of this place or address: "'+q+'". Reply with only JSON {"name":string,"lat":number,"lng":number,"tz":IANA time zone,"st":two-letter US state code or null,"confident":boolean}. Use confident false if you cannot place it.');
 if(r&&r.confident&&isFinite(r.lat)&&isFinite(r.lng)){if(r.st&&STS[r.st]&&r.st!==$('#st').value)setState(r.st,1);setLoc(r.lat,r.lng,r.tz);msg.textContent='Found '+r.name+'. This is an estimate, so confirm it with the pin.'}else msg.textContent='Couldn’t place that. Try a fuller address, coordinates or a map link.'}catch(e){msg.textContent='Lookup was declined or failed. Paste coordinates or a map link instead.'}}
 
 let FRES=[];
-async function placeSearch(q){const en=encodeURIComponent(q),la=(+$('#lat').value||28).toFixed(3),lo=(+$('#lng').value||-81).toFixed(3),tm=u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw 0;return r.json()})};
-const jobs=[tm('https://photon.komoot.io/api/?q='+en+'&lang=en&limit=10&lat='+la+'&lon='+lo).then(j=>(j.features||[]).filter(f=>f.properties&&f.properties.countrycode==='US'&&f.geometry).map(f=>({n:f.properties.name||f.properties.street||'',la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0],st:f.properties.state||'',ct:f.properties.city||f.properties.county||''}))),
-tm('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=us&q='+en).then(a=>a.map(x=>({n:x.name||String(x.display_name||'').split(',')[0],la:+x.lat,lo:+x.lon,st:(x.address&&x.address.state)||'',ct:(x.address&&(x.address.city||x.address.town||x.address.village||x.address.county))||''}))),
-geocode(q).then(g=>g?[{n:g.name,la:g.latitude,lo:g.longitude,st:g.admin1||'',ct:g.admin2||'',tz:g.timezone}]:[])];
-const rs=await Promise.allSettled(jobs),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.forEach(x=>{if(!x.n||!isFinite(x.la)||!isFinite(x.lo))return;if(out.some(y=>Math.abs(y.la-x.la)<.01&&Math.abs(y.lo-x.lo)<.01))return;out.push(x)})});return out}
-function pickPlace(r,more){const msg=$('#geomsg'),ab=ABV[r.st];if(ab&&ab!==$('#st').value)setState(ab,1);setLoc(r.la,r.lo,r.tz);msg.textContent='Found '+r.n+(r.ct?', '+r.ct:'')+(r.st?', '+r.st:'')+'. '+(more?'Other matches are listed below the search box. ':'')+'Confirm it with the pin.'}
+async function placeSearch(q){const en=encodeURIComponent(q),la=(+$('#lat').value||28).toFixed(3),lo=(+$('#lng').value||-81).toFixed(3),tm=(u,ms,opt)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);return fetch(u,Object.assign({signal:c.signal},opt||{})).then(r=>{clearTimeout(t);if(!r.ok)throw 0;return r.json()})};
+const adr=(h,st)=>[h,st].filter(Boolean).join(' ');
+const mapP=f=>({n:f.properties.name||f.properties.street||'',la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0],st:f.properties.state||'',ct:f.properties.city||f.properties.county||'',ad:adr(f.properties.housenumber,f.properties.street)}),
+mapN=x=>({n:x.name||String(x.display_name||'').split(',')[0],la:+x.lat,lo:+x.lon,st:(x.address&&x.address.state)||'',ct:(x.address&&(x.address.city||x.address.town||x.address.village||x.address.county))||'',ad:adr(x.address&&x.address.house_number,x.address&&x.address.road)});
+/* "Name in City, ST" or "Name, City, ST": find the city first, then search for the name around it */
+let nm='',pl='';{let m=/^(.+?)\s+(?:in|near|around|at)\s+(.+)$/i.exec(q.trim());if(m){nm=m[1];pl=m[2]}else{const p=q.split(',').map(x=>x.trim()).filter(Boolean);if(p.length>=3||(p.length===2&&!/^[A-Za-z]{2}$/.test(p[1])&&p[0].split(' ').length>=2)){nm=p[0];pl=p.slice(1).join(', ')}}}
+let cen=null;if(nm&&pl){try{const j=await tm('https://photon.komoot.io/api/?q='+encodeURIComponent(pl)+'&lang=en&limit=1',7000),f=(j.features||[])[0];if(f&&f.geometry)cen={la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0],st:f.properties.state||''}}catch(e){}
+if(!cen){try{const g=await geocode(pl.split(',')[0]);if(g)cen={la:g.latitude,lo:g.longitude}}catch(e){}}}
+const jobs=[tm('https://photon.komoot.io/api/?q='+en+'&lang=en&limit=10&lat='+la+'&lon='+lo).then(j=>(j.features||[]).filter(f=>f.properties&&f.properties.countrycode==='US'&&f.geometry).map(mapP)),
+tm('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=us&q='+en).then(a=>a.map(mapN)),
+geocode(q).then(g=>g?[{n:g.name,la:g.latitude,lo:g.longitude,st:g.admin1||'',ct:g.admin2||'',tz:g.timezone,ad:''}]:[])];
+if(cen){const d=.35,vb=(cen.lo-d)+','+(cen.la+d)+','+(cen.lo+d)+','+(cen.la-d);
+jobs.push(tm('https://photon.komoot.io/api/?q='+encodeURIComponent(nm)+'&lang=en&limit=15&lat='+cen.la+'&lon='+cen.lo).then(j=>(j.features||[]).filter(f=>f.properties&&f.properties.countrycode==='US'&&f.geometry).map(mapP)));
+jobs.push(tm('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&countrycodes=us&viewbox='+vb+'&q='+encodeURIComponent(nm)).then(a=>a.map(mapN)));
+const w=nm.replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=3)[0];
+if(w)jobs.push(tm('https://overpass-api.de/api/interpreter',14000,{method:'POST',body:'data='+encodeURIComponent('[out:json][timeout:12];nwr["name"~"'+w+'",i](around:30000,'+cen.la+','+cen.lo+');out center 25;')}).then(j=>(j.elements||[]).filter(e=>e.tags&&e.tags.name).map(e=>({n:e.tags.name,la:e.lat!=null?e.lat:e.center&&e.center.lat,lo:e.lon!=null?e.lon:e.center&&e.center.lon,st:'',ct:e.tags['addr:city']||'',ad:adr(e.tags['addr:housenumber'],e.tags['addr:street'])}))))}
+const rs=await Promise.allSettled(jobs),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.forEach(x=>{if(!x.n||!isFinite(x.la)||!isFinite(x.lo))return;if(out.some(y=>Math.abs(y.la-x.la)<.002&&Math.abs(y.lo-x.lo)<.002))return;out.push(x)})});
+if(cen&&cen.st)out.forEach(x=>{if(!x.st)x.st=cen.st});if(cen){const ws=(nm||q).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=3),sc=x=>{const t=(x.n+' '+(x.ad||'')).toLowerCase();return ws.filter(w=>t.includes(w)||t.includes(w.replace(/(y|ie|i)$/,''))).length},ds=x=>bd(cen.la,cen.lo,x.la,x.lo).d;out.sort((a,b)=>(sc(b)-sc(a))||(ds(a)-ds(b)))}
+return out}
+function pickPlace(r,more){const msg=$('#geomsg'),ab=ABV[r.st];if(ab&&ab!==$('#st').value)setState(ab,1);setLoc(r.la,r.lo,r.tz);msg.textContent='Found '+r.n+(r.ad?' – '+r.ad:'')+(r.ct?', '+r.ct:'')+(r.st?', '+r.st:'')+'. '+(more?'Other matches are listed below the search box. ':'')+'Confirm it with the pin.'}
 $('#fres').onclick=e=>{const b=e.target.closest('button[data-fr]');if(!b)return;const r=FRES[+b.dataset.fr];if(r){pickPlace(r,false);$('#fres').innerHTML=''}};
 
 /* setup */
@@ -1517,7 +1531,7 @@ $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
 /* Update notice */
-const BUILD='2026-12-21-d';
+const BUILD='2026-12-21-e';
 (function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
 function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
 $('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
