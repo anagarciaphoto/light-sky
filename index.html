@@ -39,6 +39,7 @@ nav button{background:var(--sf);color:var(--ink);border-color:var(--ln);white-sp
 #dlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}#dlg[hidden]{display:none}#dlgc{max-width:480px;width:100%;max-height:90vh;overflow:auto;margin:0}
 .sc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf);flex:1 1 260px;min-width:240px;max-width:100%}.sc b.n{font-size:1.02rem}.sc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sc button{padding:6px 10px}
 .qt{font-size:.8rem;color:var(--mu);margin-top:3px}.qpick{border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:8px;padding:8px 10px;margin:6px 0 10px}
+input[type=file][hidden]{display:none!important}
 .xp{display:none}.xp.on{display:block}.xp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}.lp{display:none}.lp.on{display:block}.lp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 8px;width:100%}
 .lb.ht{fill:var(--ink);stroke:var(--sf);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-size:10px}
 .land{fill:var(--ln);stroke:var(--mu);stroke-width:1}.keys{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}
@@ -77,7 +78,7 @@ a{color:var(--ac)}
 <p class="note" style="margin-top:-6px"><b style="color:var(--ink)">Choose a spot and a time</b> to see where the sun and moon rise and set, when the light turns golden, which planets and the Milky Way are up, and how the weather and darkness look. Save favorite places with notes, plan and log your shots, and work out exposure, ND filters and panoramas. Start on <b>Today</b>, or pick <b>Plan</b>, <b>Sky</b> or <b>Shoot</b> below. Your saved spots, plans and notes stay in this browser.</p>
 
 <section class="card" aria-label="Location and time" id="loccard">
-<button id="loctog" type="button" aria-expanded="true" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--ln)"><span id="locsum" style="font-weight:600"></span><span class="note" id="locwhy" style="white-space:nowrap;margin:0">Close ▴</span></button>
+<div style="display:flex;gap:6px"><button id="loctog" type="button" aria-expanded="true" style="flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--ln)"><span id="locsum" style="font-weight:600"></span><span class="note" id="locwhy" style="white-space:nowrap;margin:0">Close ▴</span></button><button class="sec spotsb" type="button" style="white-space:nowrap">★ Spots</button></div>
 <div id="locbody" style="margin-top:10px">
 <div class="grid">
 <label>Preset location<select id="preset"></select></label>
@@ -90,13 +91,20 @@ a{color:var(--ac)}
 </div>
 <div style="display:flex;gap:6px;margin-top:10px"><input id="addr" style="flex:1" placeholder="Park, landmark, town, address, coordinates or map link" aria-label="Place, address or coordinates"><button id="find" type="button">Find</button></div>
 <div id="fres" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="favname" style="flex:1" placeholder="Name this spot to save it" aria-label="Favorite name"><button class="sec" id="favadd" type="button">Save favorite</button><button class="sec" id="favph" type="button" title="Add spots from photos with GPS">From photo</button><input id="favphf" type="file" accept="image/*" multiple hidden><button class="sec" id="favdel" type="button">Remove</button></div>
+<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="favname" style="flex:1 1 100%" placeholder="Name this spot to save it as a favorite" aria-label="Favorite name"><button class="sec" id="favadd" type="button">Save favorite</button><button class="sec" id="favph" type="button" title="Add spots from photos with GPS">From photo</button><input id="favphf" type="file" accept="image/*" multiple hidden><button class="sec" id="favdel" type="button">Remove</button></div>
 <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sec" id="favexp" type="button">Export favorites</button><button class="sec" id="favimp" type="button">Import favorites</button><input id="favfile" type="file" accept="application/json,.json" hidden></div>
+<details id="mys" style="margin-top:8px"><summary><b>★ My favorites and watch list</b> <span id="mysn" class="note"></span></summary>
+<p class="note">Each card is one of your spots. Tick <b>Watch</b> to include it in the 5-day forecast check below. Rename or remove favorites right on the card. You can also add spots from photos with the From photo button on the Map tab.</p>
+<div id="wlsel" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0"></div>
+<p><button id="wlgo" type="button">Check the forecast for these spots</button> <span id="wlmsg" class="note"></span></p>
+<div id="wlres"></div>
+<p class="note">Scores are estimates from the cloud layers and rain chance. High and middle clouds with a clear horizon give the best colour. Forecasts change, so check again the day before.</p>
+</details>
 <details id="snd" style="margin-top:8px"><summary>Spot notes for this location <span id="snh" class="note"></span></summary>
 <div class="sn"><label>Parking<input id="sn_parking" maxlength="160" placeholder="Free lot on the north side, fills by 6 AM"></label><label>Best season<input id="sn_season" maxlength="160" placeholder="Nov to Mar"></label><label>Best direction or time<input id="sn_direction" maxlength="160" placeholder="Sunrise over the water, shoot from the pier"></label><label>Access<input id="sn_access" maxlength="160" placeholder="10 minute walk, boardwalk, gate opens at sunrise"></label><label>Warnings<input id="sn_warn" maxlength="160" placeholder="Mosquitoes, high tide covers the beach, gators"></label></div>
 <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="sec" id="snsave" type="button">Save notes</button><button class="sec" id="sngd" type="button">Download spot guide (text)</button><span id="snmsg" class="note"></span></div>
 <p class="note">Notes are kept in this browser and included in the full backup. They apply to any spot within about 500 feet.</p></details>
-<p class="note"><button class="sec" id="geo" type="button">Use my location</button> <button class="sec" id="dnow" type="button">Set today’s date</button> <button class="sec" id="tnow" type="button">Set current time</button> <button class="sec" id="shr" type="button">Share this spot and time</button> <span id="geomsg">Favorites are kept in this browser. Drag the pin on the Map tab to fine-tune.</span></p>
+<p class="note"><button class="sec spotsb" type="button">★ My spots</button> <button class="sec" id="geo" type="button">Use my location</button> <button class="sec" id="dnow" type="button">Set today’s date</button> <button class="sec" id="tnow" type="button">Set current time</button> <button class="sec" id="shr" type="button">Share this spot and time</button> <span id="geomsg">Favorites are kept in this browser. Drag the pin on the Map tab to fine-tune.</span></p>
 </div>
 </section>
 
@@ -175,12 +183,6 @@ a{color:var(--ac)}
 <div id="outlook" class="scroll"></div>
 <h2 style="margin-top:16px">Beach: tide and light</h2>
 <div id="tidelight" class="scroll"></div>
-<h2 style="margin-top:16px">My spots and watch list</h2>
-<p class="note">Each card is one of your spots. Tick <b>Watch</b> to include it in the 5-day forecast check below. Rename or remove favorites right on the card. You can also add spots from photos with the From photo button on the Map tab.</p>
-<div id="wlsel" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0"></div>
-<p><button id="wlgo" type="button">Check the forecast for these spots</button> <span id="wlmsg" class="note"></span></p>
-<div id="wlres"></div>
-<p class="note">Scores are estimates from the cloud layers and rain chance. High and middle clouds with a clear horizon give the best colour. Forecasts change, so check again the day before.</p>
 </section>
 
 <section id="t-moon" class="card" hidden>
@@ -1262,7 +1264,7 @@ else if(WLDEL===k&&fi>=0)bt=`<span class="note" style="margin:0;align-self:cente
 else if(fi>=0)bt+=`<button class="sec" type="button" data-wa="ren" data-k="${k}">Rename</button><button class="sec" type="button" data-wa="del" data-k="${k}">Remove</button>`;
 else if(pin)bt+=`<button class="sec" type="button" data-wa="savepin" data-k="${k}">Save as favorite</button>`;
 return `<div class="sc"><label class="ck" style="margin-bottom:4px"><input type="checkbox" class="wlc" value="${k}"${sel.includes(k)?' checked':''}> <span>Watch</span></label><div>${nm}</div><div class="note" style="margin:2px 0">${kind} · ${p[1].toFixed(3)}, ${p[2].toFixed(3)}</div>${pv?`<div class="note" style="margin:2px 0">${esc(String(pv).slice(0,90))}</div>`:''}<div style="margin:4px 0;font-size:.92rem">${esc(wlNext(p))}</div><div class="row">${bt}</div></div>`}).join('')+(sp0.length<2?'<span class="note">Save favorites on the Map tab to add more spots here.</span>':'');
-if(h!==WLH){WLH=h;el.innerHTML=h;const e=el.querySelector('.wle');if(e){e.focus();e.select()}}}
+{const n=$('#mysn');if(n)n.textContent='('+FAV.length+' saved)'}if(h!==WLH){WLH=h;el.innerHTML=h;const e=el.querySelector('.wle');if(e){e.focus();e.select()}}}
 $('#wlsel').addEventListener('click',e=>{const b=e.target.closest('button[data-wa]');if(!b)return;const k=b.dataset.k,a=b.dataset.wa,p=wlSpots().find(q=>wlKey(q)===k),fi=FAV.findIndex(q=>wlKey(q)===k),done=()=>{WLH='';wlUI()};
 if(a==='go'&&p){setLoc(p[1],p[2]);try{locOpen(true)}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}
 else if(a==='ren'){WLEDIT=k;WLDEL='';done()}else if(a==='rencancel'){WLEDIT='';WLDEL='';done()}
@@ -1446,6 +1448,7 @@ $('#skyev').onclick=e=>{const b=e.target.closest('button[data-skt]');if(!b)retur
 function locOpen(o){$('#locbody').hidden=!o;$('#loctog').setAttribute('aria-expanded',o);$('#locwhy').textContent=o?'Close ▴':'Change ▾';try{localStorage.setItem('fl-loc',o?'o':'c')}catch(e){}}
 function locSum(s){const e=$('#locsum');if(e)e.textContent=placeName(s)+' · '+dateS(s.t,s.tz).replace(/, \d{4}$/,'')+' · '+fmt(s.t,s.tz)}
 $('#loctog').onclick=()=>locOpen($('#locbody').hidden);
+document.querySelectorAll('.spotsb').forEach(b=>b.onclick=()=>{locOpen(true);const d=$('#mys');d.open=true;try{wlUI()}catch(e){}setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)});
 $('#totop').onclick=()=>{locOpen(true);window.scrollTo({top:0,behavior:'smooth'})};
 const topChk=()=>{$('#totop').hidden=scrollY<500};addEventListener('scroll',topChk,{passive:true});topChk();
 {let pf=null;try{pf=localStorage.getItem('fl-loc')}catch(e){}locOpen(pf?pf==='o':innerWidth>=760)}
@@ -1601,7 +1604,7 @@ $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
 /* Update notice */
-const BUILD='2026-12-21-g';
+const BUILD='2026-12-21-i';
 (function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
 function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
 $('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
