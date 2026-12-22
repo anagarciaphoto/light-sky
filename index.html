@@ -35,7 +35,7 @@ nav button{background:var(--sf);color:var(--ink);border-color:var(--ln);white-sp
 :root[data-theme=red] span[style*="min-width:30px"]{filter:grayscale(1) sepia(1) hue-rotate(-50deg) saturate(5) brightness(.8)}
 :root[data-theme=red] button{color:#ffd9d3}
 @media(max-width:760px){#grp{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--ln);z-index:60;box-shadow:0 -2px 10px rgba(0,0,0,.12)}#grp.kb{display:none}body{padding-bottom:84px}#updb{bottom:84px!important}}
-#totop{position:fixed;right:12px;bottom:16px;z-index:55;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);background:var(--ac);color:#fff;border:0}@media(max-width:760px){#totop{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
 #dlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}#dlg[hidden]{display:none}#dlgc{max-width:480px;width:100%;max-height:90vh;overflow:auto;margin:0}
 .sc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf);flex:1 1 260px;min-width:240px;max-width:100%}.sc b.n{font-size:1.02rem}.sc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sc button{padding:6px 10px}
 .qt{font-size:.8rem;color:var(--mu);margin-top:3px}.qpick{border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:8px;padding:8px 10px;margin:6px 0 10px}
@@ -45,7 +45,10 @@ input[type=file][hidden]{display:none!important}
 .jmi b{display:block;font-size:.98rem;color:var(--ac)}.jmi span{display:block;font-size:.84rem;color:var(--ink);margin-top:2px}.jmi em{display:block;font-size:.8rem;color:var(--mu);font-style:normal;margin-top:2px}
 .tdesc{margin:6px 0 10px;padding:8px 10px;border-left:4px solid var(--ac);background:var(--sf);border-radius:4px;font-size:.92rem}
 .flash{outline:3px solid var(--ac);outline-offset:4px;border-radius:4px}
-#jmb{position:fixed;right:12px;bottom:64px;z-index:55;border-radius:999px;padding:10px 14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);background:var(--sf);color:var(--ink);border:2px solid var(--ac)}@media(max-width:760px){#jmb{bottom:calc(124px + env(safe-area-inset-bottom,0px))}}
+
+#grp .gx{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 7px;min-width:46px;line-height:1.05;font-size:1.05rem}#grp .gx[hidden]{display:none}#grp .gx small{font-size:.58rem;font-weight:600}
+@media(max-width:760px){#grp{gap:5px!important}#grp button[data-g]{flex:1 1 0;min-width:0;padding:10px 2px;font-size:.88rem}}
+#dlg{align-items:flex-start;padding:max(56px,env(safe-area-inset-top)) 14px 14px}#dlgc{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
 .xp{display:none}.xp.on{display:block}.xp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}.lp{display:none}.lp.on{display:block}.lp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 8px;width:100%}
 .lb.ht{fill:var(--ink);stroke:var(--sf);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-size:10px}
 .land{fill:var(--ln);stroke:var(--mu);stroke-width:1}.keys{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}
@@ -81,7 +84,7 @@ a{color:var(--ac)}
 <main>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h1>Ana’s Light &amp; Sky Planner</h1><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="tourb" type="button" class="sec" style="padding:6px 10px">Tour</button><select id="unt" aria-label="Units"><option value="imp">mi, ft, °F</option><option value="met">km, m, °C</option></select><select id="thm" aria-label="Theme"><option value="">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option><option value="red">Theme: night red</option></select><button id="inst" type="button" hidden>Install app</button></span></div><p id="inote" class="note" hidden></p>
 <p class="sub"><b>Welcome to Ana’s Light &amp; Sky Planner.</b> Scout the light, the moon and the stars before you leave the house.</p>
-<p class="note" style="margin-top:-6px"><b style="color:var(--ink)">Choose a spot and a time</b> to see where the sun and moon rise and set, when the light turns golden, which planets and the Milky Way are up, and how the weather and darkness look. Save favorite places with notes, plan and log your shots, and work out exposure, ND filters and panoramas. Start on <b>Today</b>, or pick <b>Plan</b>, <b>Sky</b> or <b>Shoot</b> below. Your saved spots, plans and notes stay in this browser.</p>
+<p class="note" style="margin-top:-6px"><b>Choose a spot and a time</b> to see where the sun and moon rise and set, when the light turns golden, which planets and the Milky Way are up, and how the weather and darkness look. Save favorite places with notes, plan and log your shots, and work out exposure, ND filters and panoramas. Start on <b>Today</b>, or pick <b>Plan</b>, <b>Sky</b> or <b>Shoot</b> below. Your saved spots, plans and notes stay in this browser.</p>
 
 <section class="card" aria-label="Location and time" id="loccard">
 <div style="display:flex;gap:6px"><button id="loctog" type="button" aria-expanded="true" style="flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--ln)"><span id="locsum" style="font-weight:600"></span><span class="note" id="locwhy" style="white-space:nowrap;margin:0">Close ▴</span></button><button class="sec spotsb" type="button" style="white-space:nowrap">★ Spots</button></div>
@@ -127,8 +130,8 @@ a{color:var(--ac)}
 </div>
 </section>
 
-<div id="grp" class="subtabs" aria-label="Sections"><button type="button" data-g="today" aria-pressed="true">Today</button><button type="button" data-g="plan" aria-pressed="false">Plan</button><button type="button" data-g="sky" aria-pressed="false">Sky</button><button type="button" data-g="shoot" aria-pressed="false">Shoot</button></div>
-<button id="totop" type="button" hidden aria-label="Back to location and time">↑ Location</button><button id="jmb" type="button" hidden aria-label="Jump to a section on this page">☰ On this page</button>
+<div id="grp" class="subtabs" aria-label="Sections"><button type="button" data-g="today" aria-pressed="true">Today</button><button type="button" data-g="plan" aria-pressed="false">Plan</button><button type="button" data-g="sky" aria-pressed="false">Sky</button><button type="button" data-g="shoot" aria-pressed="false">Shoot</button><button id="totop" class="sec gx" type="button" aria-label="Back to location and time" title="Back to location and time">↑<small>Location</small></button><button id="jmb" class="sec gx" type="button" aria-label="Jump to a section on this page" title="Jump to a section on this page">☰<small>Sections</small></button></div>
+
 <div id="grplab" style="scroll-margin-top:8px;margin:6px 0 4px;font-weight:700;font-size:1.05rem;color:var(--ink)" aria-live="polite"></div>
 <nav role="tablist" id="tabs">
 <button role="tab" data-t="today" aria-selected="true">Today</button>
@@ -707,9 +710,9 @@ $('#ev').value=a>=25?15:a>=10?14:a>=3?13:a>=-1?12:a>=-4?10:a>=-8?8:a>=-12?6:a>=-
 const dt=new Date();$('#date').value=dt.toLocaleDateString('en-CA');
 $('#geo').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lng').value=p.coords.longitude.toFixed(4);$('#preset').value='x';$('#tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone;$('#geomsg').textContent='';render()},()=>$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.')}catch(e){$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.'}};
 const GRP={today:['today'],plan:['map','best','wx'],sky:['sun','moon','compass','ar','stars'],shoot:['exp','log']},GLAST={today:'today',plan:'map',sky:'sun',shoot:'exp'};
-function grpSync(t){const g=Object.keys(GRP).find(k=>GRP[k].includes(t))||'plan';GLAST[g]=t;document.querySelectorAll('#grp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));{const L={today:'Today',plan:'Plan',sky:'Sky',shoot:'Shoot'};const e=$('#grplab');if(e)e.innerHTML='<span style="color:var(--ac)">'+L[g]+'</span> <span class="note" style="font-weight:400">selected'+(GRP[g].length>1?' · choose a tool below':'')+'</span><div style="font-weight:400;font-size:.9rem;margin-top:2px">'+(()=>{try{return GD[g]||''}catch(x){return''}})()+'</div>'}try{tabDesc(t)}catch(x){}document.querySelectorAll('#tabs button').forEach(x=>x.hidden=!GRP[g].includes(x.dataset.t));$('#tabs').hidden=GRP[g].length<2}
+function grpSync(t){const g=Object.keys(GRP).find(k=>GRP[k].includes(t))||'plan';GLAST[g]=t;document.querySelectorAll('#grp button[data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));{const L={today:'Today',plan:'Plan',sky:'Sky',shoot:'Shoot'};const e=$('#grplab');if(e)e.innerHTML='<span style="color:var(--ac)">'+L[g]+'</span> <span class="note" style="font-weight:400">selected'+(GRP[g].length>1?' · choose a tool below':'')+'</span><div style="font-weight:400;font-size:.9rem;margin-top:2px">'+(()=>{try{return GD[g]||''}catch(x){return''}})()+'</div>'}try{tabDesc(t)}catch(x){}document.querySelectorAll('#tabs button').forEach(x=>x.hidden=!GRP[g].includes(x.dataset.t));$('#tabs').hidden=GRP[g].length<2}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['today','map','best','sun','moon','compass','ar','stars','exp','wx','log'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t!=='ar'&&typeof arStop==='function'&&AR.mode!=='off')arStop();$('#camera').hidden=!['stars','exp'].includes(b.dataset.t);grpSync(b.dataset.t);if(b.dataset.t==='sun'){try{altChart(S())}catch(e){}}if(b.dataset.t==='today'){try{todayUI(S())}catch(e){}}if(b.dataset.t==='stars'){try{skyEvUI(S())}catch(e){}}if(b.dataset.t==='wx'){try{tideUI(S())}catch(e){}}});
-document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>{document.querySelector('#tabs [data-t='+GLAST[b.dataset.g]+']').click();setTimeout(()=>{const e=$('#grplab');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+document.querySelectorAll('#grp button[data-g]').forEach(b=>b.onclick=()=>{document.querySelector('#tabs [data-t='+GLAST[b.dataset.g]+']').click();setTimeout(()=>{const e=$('#grplab');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)});
 $('#find').onclick=find;
 TIPS.canyon=['Canyons and desert: shoot when the sun is low, since direct midday light flattens the rock.','Slot canyons: light is dim and bounced, so expect ISO 400 to 800 on a tripod and expose for the lit wall.','Use f/11 and focus about one third into the scene.'];
 TIPS.mount=['Mountain light changes fast: bracket first and last light and keep the sky from clipping.','Alpine lakes: a polarizer cuts glare and deepens the blue; wait for calm air for reflections.','Use f/8 to f/11 and focus at the hyperfocal distance.'];
@@ -1471,7 +1474,7 @@ function locSum(s){const e=$('#locsum');if(e)e.textContent=placeName(s)+' · '+d
 $('#loctog').onclick=()=>locOpen($('#locbody').hidden);
 document.querySelectorAll('.spotsb').forEach(b=>b.onclick=()=>{locOpen(true);const d=$('#mys');d.open=true;try{wlUI()}catch(e){}setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)});
 $('#totop').onclick=()=>{locOpen(true);window.scrollTo({top:0,behavior:'smooth'})};
-const topChk=()=>{$('#totop').hidden=scrollY<500};addEventListener('scroll',topChk,{passive:true});topChk();
+
 {let pf=null;try{pf=localStorage.getItem('fl-loc')}catch(e){}locOpen(pf?pf==='o':innerWidth>=760)}
 document.addEventListener('focusin',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))$('#grp').classList.add('kb')});document.addEventListener('focusout',()=>{setTimeout(()=>{if(!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))$('#grp').classList.remove('kb')},150)});
 
@@ -1596,7 +1599,7 @@ const jmTab=()=>JMT.find(t=>!$('#t-'+t).hidden)||'today';
 function jmFind(tab,it){const sec=$('#t-'+tab);if(it.h){const e=[...sec.querySelectorAll('h2,h3')].find(x=>x.textContent.trim().startsWith(it.h));if(e)return e}return it.s?sec.querySelector(it.s)||$(it.s):null}
 function jmGo(tab,i){const it=JM[tab][i];if(!it)return;if(it.x){const b=document.querySelector('#xtabs [data-x='+it.x+']');if(b)b.click()}if(it.l){const b=document.querySelector('#lgtabs [data-l='+it.l+']');if(b)b.click()}
 if(it.o&&it.s){const d=$(it.s);if(d&&d.tagName==='DETAILS')d.open=true}
-setTimeout(()=>{const e=jmFind(tab,it)||$('#t-'+tab);e.style.scrollMarginTop='10px';e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1800)},80)}
+setTimeout(()=>{const e=jmFind(tab,it)||$('#t-'+tab);e.style.scrollMarginTop='24px';e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1800)},80)}
 const jmHtml=tab=>JM[tab].map((it,i)=>`<button type="button" class="jmi" data-jm="${tab}|${i}"><b>${esc(it.t)}</b><span>${esc(it.d)}</span><em>How to use: ${esc(it.u)}</em></button>`).join('');
 function jmBuild(){JMT.forEach(tab=>{if(!JM[tab]||JM[tab].length<3)return;const sec=$('#t-'+tab),h=sec.querySelector('h2');let o='o';try{o=localStorage.getItem('fl-jm')||'o'}catch(e){}
 const d=document.createElement('details');d.className='jm';d.open=o==='o';d.innerHTML=`<summary>☰ Jump to a section on this page (${JM[tab].length})</summary><div class="jmg">${jmHtml(tab)}</div>`;d.addEventListener('toggle',()=>{try{localStorage.setItem('fl-jm',d.open?'o':'c')}catch(e){}document.querySelectorAll('details.jm').forEach(x=>{if(x!==d&&x.open!==d.open)x.open=d.open})});h.insertAdjacentElement('afterend',d)})}
@@ -1607,7 +1610,7 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlgx')dlgClose()});
 function tabDesc(t){const e=$('#tabdesc');if(!e)return;const b=document.querySelector('#tabs [data-t='+t+']');e.innerHTML='<b>'+esc(b?b.textContent:t)+':</b> '+esc(TD[t]||'')}
 function subDesc(){const x=document.querySelector('#xtabs [aria-pressed=true]'),l=document.querySelector('#lgtabs [aria-pressed=true]');if(x&&$('#xdesc'))$('#xdesc').innerHTML='<b>'+esc(x.textContent)+':</b> '+esc(XD[x.dataset.x]||'');if(l&&$('#lgdesc'))$('#lgdesc').innerHTML='<b>'+esc(l.textContent)+':</b> '+esc(LD[l.dataset.l]||'')}
 document.querySelectorAll('#xtabs button,#lgtabs button').forEach(b=>b.addEventListener('click',()=>setTimeout(subDesc,0)));subDesc();
-const jmVis=()=>{const t=jmTab();$('#jmb').hidden=scrollY<500||!JM[t]||JM[t].length<3};addEventListener('scroll',jmVis,{passive:true});document.addEventListener('click',()=>setTimeout(jmVis,200));
+const jmVis=()=>{const t=jmTab();$('#jmb').hidden=!JM[t]||JM[t].length<3};document.addEventListener('click',()=>setTimeout(jmVis,200));jmVis();
 try{grpSync(jmTab())}catch(e){}
 
 /* Today */
@@ -1689,7 +1692,7 @@ $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
 /* Update notice */
-const BUILD='2026-12-22-a';
+const BUILD='2026-12-22-b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
 function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
 $('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
