@@ -1478,7 +1478,7 @@ guide=o.n+': '+(Math.abs(dAz)<2?'':'turn '+fx(Math.abs(dAz),0)+'° '+(dAz>0?'rig
 if($('#arpt').checked){const cx=W/2,cy=H/2;x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,11,0,7);[[-18,-11],[11,18]].forEach(([a,b])=>{x.moveTo(cx+a,cy);x.lineTo(cx+b,cy);x.moveTo(cx,cy+a);x.lineTo(cx,cy+b)});x.stroke();const pt=arPoint(t,s,B);x.font='600 12px system-ui,sans-serif';x.textAlign='center';const pw=Math.min(W-12,x.measureText(pt).width+22),py=guide?64:30;x.fillStyle='rgba(0,0,0,.65)';x.beginPath();x.roundRect?x.roundRect(W/2-pw/2,py,pw,24,12):x.rect(W/2-pw/2,py,pw,24);x.fill();x.fillStyle='#fff';x.fillText(pt,W/2,py+16,pw-12)}
 if(guide){x.font='600 13px system-ui,sans-serif';x.textAlign='center';const gw=Math.min(W-16,x.measureText(guide).width+24);x.fillStyle='rgba(0,0,0,.7)';x.beginPath();x.roundRect?x.roundRect(W/2-gw/2,30,gw,28,14):x.rect(W/2-gw/2,30,gw,28);x.fill();x.fillStyle='#38e08c';x.fillText(guide,W/2,48,gw-14)}
 x.textAlign='left';x.font='12px system-ui,sans-serif';const hh=p=>p.alt>=0?fx(p.alt,0)+'° up':'below horizon',lines=['Facing '+brg(camAz)+', tilt '+fx(pit,0)+'°','Sun '+brg(sun.az)+', '+hh(sun)+' — '+rel(sun.az),'Moon '+brg(moon.az)+', '+hh(moon)+' — '+rel(moon.az),'Core '+brg(core.az)+', '+hh(core)+' — '+rel(core.az)];
-x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-lines.length*16-8,W,lines.length*16+8);x.fillStyle='#fff';lines.forEach((l,i)=>x.fillText(l,8,H-lines.length*16+i*16+6));
+const fb=document.body.classList.contains('arfull')?62*(H/(c.clientHeight||H)):0,HB=H-fb;x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,HB-lines.length*16-8,W,lines.length*16+8);x.fillStyle='#fff';lines.forEach((l,i)=>x.fillText(l,8,HB-lines.length*16+i*16+6));
 x.textAlign='right';x.fillText(new Intl.DateTimeFormat('en-US',{timeZone:s.tz,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t),W-8,16);
 AR.raf=requestAnimationFrame(tick)};AR.raf=requestAnimationFrame(tick)}
 
@@ -2069,7 +2069,7 @@ $('#yrout').innerHTML=txt+chart('Sunrise direction, rings: full moonrises',rise,
 $('#yrgo').onclick=()=>{$('#yrmsg').textContent='Working…';setTimeout(()=>{try{yearUI()}catch(e){$('#yrmsg').textContent='Could not draw the year chart.'}},30)};
 
 /* Update notice */
-const BUILD='2027-01-02-a';
+const BUILD='2027-01-02-b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.hostname))return;let shown=false,last=0;
 function show(){if(shown)return;shown=true;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto';d.innerHTML='<span><b>This page has been updated.</b> Tap Refresh to get the newest version.</span><span style="display:flex;gap:6px"><button type="button" id="updgo" style="background:#fff;color:#111;border-color:#fff">Refresh</button><button type="button" id="updx" style="background:transparent;color:#fff;border-color:#fff">Later</button></span>';document.body.appendChild(d);
 $('#updx').onclick=()=>{d.remove()};$('#updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()}}
